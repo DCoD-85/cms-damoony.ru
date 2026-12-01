@@ -59,14 +59,15 @@ final class FormFieldEmitter
         $method = strtoupper((string) ($block['method'] ?? 'POST'));
         $children = $block['children'] ?? [];
 
-        $code = $pad . $var . " = new Form();\n";
-        $code .= $pad . $var . '->action(' . var_export(UrlSanitizer::forHref($action), true) . ");\n";
-        $code .= $pad . $var . '->method(' . var_export($method, true) . ");\n";
+        $options = "['action' => " . var_export(UrlSanitizer::forHref($action), true)
+            . ", 'method' => " . var_export($method, true) . ']';
+
+        $code = $pad . $var . ' = Builder::form(' . $options . ");\n";
         $code .= $attrs;
 
         if ($method === 'POST') {
             $csrfVar = $this->counter->next();
-            $code .= $pad . $csrfVar . " = new Input('hidden', '_csrf', '');\n";
+            $code .= $pad . $csrfVar . " = Builder::input('hidden', '_csrf', '');\n";
             $code .= $pad . $csrfVar . "->attrs()->add('value', " . $contextVar . "->service('csrf')->token());\n";
             $code .= $pad . $var . '->append(' . $csrfVar . ");\n";
         }
@@ -87,12 +88,12 @@ final class FormFieldEmitter
     {
         $for = $block['for'] ?? '';
 
-        $code = $pad . $var . " = new Label();\n";
+        $code = $pad . $var . " = Builder::label();\n";
         if ($for !== '') {
             $code .= $pad . $var . '->attrs()->add(\'for\', ' . var_export($for, true) . ");\n";
         }
         $code .= $attrs;
-        $code .= $pad . $var . '->content(strip_tags(' . var_export($content, true) . ", '<a><strong>'));\n";
+        $code .= $pad . $var . '->append(Text::raw(strip_tags(' . var_export($content, true) . ", '<a><strong>')));\n";
         $code .= $pad . $parentVar . '->append(' . $var . ");\n\n";
 
         return $code;
@@ -109,7 +110,7 @@ final class FormFieldEmitter
         $placeholder = $block['placeholder'] ?? '';
         $required = $block['required'] ?? false;
 
-        $code = $pad . $var . ' = new Input(' . var_export($inputType, true) . ', ' . var_export($name, true) . ', ' . var_export($value, true) . ");\n";
+        $code = $pad . $var . ' = Builder::input(' . var_export($inputType, true) . ', ' . var_export($name, true) . ', ' . var_export($value, true) . ");\n";
         if ($placeholder !== '') {
             $code .= $pad . $var . '->attrs()->add(\'placeholder\', ' . var_export($placeholder, true) . ");\n";
         }
@@ -132,11 +133,7 @@ final class FormFieldEmitter
         $placeholder = $block['placeholder'] ?? '';
         $required = $block['required'] ?? false;
 
-        $code = $pad . $var . " = new Textarea();\n";
-        if ($name !== '') {
-            $code .= $pad . $var . '->attrs()->add(\'name\', ' . var_export($name, true) . ");\n";
-        }
-        $code .= $pad . $var . '->attrs()->add(\'rows\', ' . var_export((string) $rows, true) . ");\n";
+        $code = $pad . $var . ' = Builder::textarea(' . var_export($name, true) . ', ' . var_export($content, true) . ', ' . $rows . ");\n";
         if ($placeholder !== '') {
             $code .= $pad . $var . '->attrs()->add(\'placeholder\', ' . var_export($placeholder, true) . ");\n";
         }
@@ -144,7 +141,6 @@ final class FormFieldEmitter
             $code .= $pad . $var . "->attrs()->add('required', 'required');\n";
         }
         $code .= $attrs;
-        $code .= $pad . $var . '->content(strip_tags(' . var_export($content, true) . ", '<a><strong>'));\n";
         $code .= $pad . $parentVar . '->append(' . $var . ");\n\n";
 
         return $code;
@@ -159,10 +155,7 @@ final class FormFieldEmitter
         $options = $block['options'] ?? [];
         $required = $block['required'] ?? false;
 
-        $code = $pad . $var . " = new Select();\n";
-        if ($name !== '') {
-            $code .= $pad . $var . '->attrs()->add(\'name\', ' . var_export($name, true) . ");\n";
-        }
+        $code = $pad . $var . ' = Builder::select(' . var_export($name, true) . ");\n";
         if ($required) {
             $code .= $pad . $var . "->attrs()->add('required', 'required');\n";
         }
@@ -171,8 +164,7 @@ final class FormFieldEmitter
         foreach ((array) $options as $opt) {
             if (is_array($opt) && isset($opt['value'], $opt['label'])) {
                 $optVar = $this->counter->next();
-                $code .= $pad . $optVar . " = new Option();\n";
-                $code .= $pad . $optVar . '->attrs()->add(\'value\', ' . var_export((string) $opt['value'], true) . ");\n";
+                $code .= $pad . $optVar . ' = Builder::option(' . var_export((string) $opt['value'], true) . ");\n";
                 $code .= $pad . $optVar . '->append(Text::raw(strip_tags(' . var_export((string) $opt['label'], true) . ", '<a><strong>')));\n";
                 $code .= $pad . $var . '->append(' . $optVar . ");\n";
             }

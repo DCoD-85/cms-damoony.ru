@@ -113,28 +113,65 @@ final class blockslocal_www_left implements RegionInterface
 
 ## Builder
 
+Один путь сборки: `Element` (ветка) + `Text` (лист), фабрика — `Builder`.
+
 ```php
+Builder::el('section', ['class' => 'hero']);   // голая ветка
 Builder::div('card');
 Builder::h(1)->content('Заголовок');
 Builder::p()->content('Текст');
-Builder::a('/ru/about/')->content('Ссылка');
-Builder::ul('menu');
-Builder::li()->append(Builder::a('/')->content('Главная'));
-Builder::button('submit', 'btn')->content('Сохранить');
+Builder::a('/ru/about/', 'Ссылка');
+Builder::ul('menu')->append(Builder::li()->content('Главная'));
 ```
 
-`content()` принимает строку или `Node`; строки экранируются.
+`append()`/`prepend()` вариативные и принимают `Node|string`; строки экранируются.
+`content()` — только текст. Void-теги (`img`, `input`, `br`, …) и `Text` — листья.
 
-## Компоненты и codegen
+### Обёртка
 
-- `src/UI/Components` — готовые элементы (`Input`, `Button`, `Form`, `Select`,
-  `Table` и т.д.), все классы `final`.
-- `Builder` — короткие фабрики: `Builder::tag($tag, $attrs, $selfClosing)` для
-  произвольного тега; `elA()` оставлен как deprecated-алиас.
-- Осторожно с сигнатурами: `Builder::button($type, $class)` не принимает текст,
-  а `new Button($text, $type)` — принимает.
-- Генерация PHP-кода из JSON-блоков: `Damoony\UI\Codegen\BlockCodegen`
-  (внутри — `BlockEmitter` / `FormFieldEmitter`).
+Обёртка вшита в `Element` и не является его ребёнком:
+
+```php
+$form = Builder::form(
+    ['action' => '/save/', 'method' => 'post'],
+    Builder::input('email', 'email'),
+    Builder::button('Сохранить'),
+);
+
+$form->attrs()->add('enctype', 'multipart/form-data');   // <form>
+$form->wrapper()->attrs()->classAdd('ui-card');          // <div class="ui-form ui-card">
+$form->append(Builder::input('hidden', 'id', '1'));      // в <form>
+```
+
+`Builder::form()` собирает `<div class="ui-form"><form>…</form></div>`;
+`Builder::table()` — `<div class="ui-table"><table>…</table></div>`.
+Голый тег без обёртки — `Builder::el('form')` / `Builder::el('table')`.
+
+### Дерево снизу вверх
+
+```php
+$td = Builder::td('Аня');
+$tr = Builder::tr()->append($td);
+$table = Builder::table()->append($tr);
+```
+
+Таблица через `div` — такие же ветки, без отдельных режимов:
+
+```php
+$row = Builder::div('ui-row')->append(
+    Builder::div('ui-cell')->content('Аня'),
+);
+$table = Builder::div('ui-table')->append($row);
+```
+
+URL в `href`, `src`, `action`, `formaction`, `poster` санитайзятся в `Attrs`
+автоматически; сырой HTML — только `Builder::text($html, raw: true)`.
+
+### Codegen
+
+Генерация PHP-кода из JSON-блоков: `Damoony\UI\Codegen\BlockCodegen`
+(внутри — `BlockEmitter` / `FormFieldEmitter`). Генерируемый код использует
+только `Builder` и `Text`.
 
 ## AJAX
 

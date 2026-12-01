@@ -11,9 +11,6 @@ use Damoony\Data\Persona\PersonaRepository;
 use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
-use Damoony\UI\Components\Button;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
 
 final class algoritm_lang_request extends Page
 {
@@ -72,19 +69,19 @@ final class algoritm_lang_request extends Page
             Builder::a('/' . $lang . '/')->content($this->context->lang('persona.back')),
         ));
 
-        $form = new Form();
-        $form->method('POST');
+        $form = Builder::form();
+        $form->attrs()->add('method', 'POST');
         $csrf = $this->context->service('csrf');
         if ($csrf instanceof Csrf) {
-            $form->csrf($csrf);
+            $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
         }
-        $form->add(new Input('text', 'name'));
-        $form->add(new Input('email', 'email'));
-        $form->add(new Input('text', 'comment'));
+        $form->append(Builder::input('text', 'name'));
+        $form->append(Builder::input('email', 'email'));
+        $form->append(Builder::input('text', 'comment'));
         foreach (['developer', 'fmanager', 'simpleworlds'] as $project) {
-            $form->add(new Input('checkbox', 'projects[]', $project));
+            $form->append(Builder::input('checkbox', 'projects[]', $project));
         }
-        $form->add(new Button($this->context->lang('persona.request_submit')));
+        $form->append(Builder::button($this->context->lang('persona.request_submit')));
         $wrap->append($form);
 
         return $wrap;    }

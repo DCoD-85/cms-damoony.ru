@@ -9,11 +9,6 @@ use Damoony\Admin\Policy\AdminPolicy;
 use Damoony\Core\Http\Response;
 use Damoony\Data\Admin\AdminAuthService;
 use Damoony\UI\Builder;
-use Damoony\UI\Components\Button;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
-use Damoony\UI\Components\Select;
-use Damoony\UI\Components\Option;
 use Damoony\UI\Node;
 use RuntimeException;
 
@@ -78,14 +73,15 @@ final class algoritm_lang_accounts extends AdminPage
             }
             $item->append(Builder::div()->content('Роли: ' . ($roles === [] ? '—' : implode(', ', $roles))));
 
-            $reset = new Form('admin-reset');
-            $reset->method('POST');
-            $reset->action('/' . $lang . '/accounts/');
-            $reset->add(new Input('hidden', '_csrf', $csrf));
-            $reset->add(new Input('hidden', 'op', 'reset'));
-            $reset->add(new Input('hidden', 'account_id', (string) $account['id']));
-            $reset->add(new Input('password', 'password'));
-            $reset->add(new Button('Сбросить пароль'));
+            $reset = Builder::form();
+            $reset->wrapper()->attrs()->classAdd('admin-reset');
+            $reset->attrs()->add('method', 'POST');
+            $reset->attrs()->add('action', '/' . $lang . '/accounts/');
+            $reset->append(Builder::input('hidden', '_csrf', $csrf));
+            $reset->append(Builder::input('hidden', 'op', 'reset'));
+            $reset->append(Builder::input('hidden', 'account_id', (string) $account['id']));
+            $reset->append(Builder::input('password', 'password'));
+            $reset->append(Builder::button('Сбросить пароль'));
             $item->append($reset);
 
             $list->append($item);
@@ -93,20 +89,21 @@ final class algoritm_lang_accounts extends AdminPage
         $wrap->append($list);
 
         $wrap->append(Builder::h(2)->content('Новый админ'));
-        $form = new Form('admin-create');
-        $form->method('POST');
-        $form->action('/' . $lang . '/accounts/');
-        $form->add(new Input('hidden', '_csrf', $csrf));
-        $form->add(new Input('hidden', 'op', 'create'));
-        $form->add(new Input('text', 'login'));
-        $form->add(new Input('password', 'password'));
+        $form = Builder::form();
+        $form->wrapper()->attrs()->classAdd('admin-create');
+        $form->attrs()->add('method', 'POST');
+        $form->attrs()->add('action', '/' . $lang . '/accounts/');
+        $form->append(Builder::input('hidden', '_csrf', $csrf));
+        $form->append(Builder::input('hidden', 'op', 'create'));
+        $form->append(Builder::input('text', 'login'));
+        $form->append(Builder::input('password', 'password'));
 
-        $role = new Select('role');
-        $role->add(new Option('superadmin', 'superadmin'));
-        $role->add(new Option('domainadmin', 'domainadmin'));
-        $form->add($role);
-        $form->add(new Input('text', 'scope'));
-        $form->add(new Button('Создать'));
+        $role = Builder::select('role');
+        $role->append(Builder::option('superadmin', 'superadmin'));
+        $role->append(Builder::option('domainadmin', 'domainadmin'));
+        $form->append($role);
+        $form->append(Builder::input('text', 'scope'));
+        $form->append(Builder::button('Создать'));
         $wrap->append($form);
 
         return $wrap;

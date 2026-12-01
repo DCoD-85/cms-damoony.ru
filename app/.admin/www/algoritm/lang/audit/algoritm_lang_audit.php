@@ -74,13 +74,13 @@ final class algoritm_lang_audit extends AdminPage
     {
         $nav = Builder::div('audit-pagination');
         if ($page > 1) {
-            $nav->append(Builder::a('/' . $lang . '/audit/?page=1', 'audit-page')->content('« Первая'));
+            $nav->append(Builder::a('/' . $lang . '/audit/?page=1', '« Первая', 'audit-page'));
             $nav->append(Builder::a('/' . $lang . '/audit/?page=' . ($page - 1), 'audit-page')->content('‹ Назад'));
         }
         $nav->append(Builder::span('audit-page is-current')->content('Страница ' . $page . ' / ' . $pages));
         if ($page < $pages) {
             $nav->append(Builder::a('/' . $lang . '/audit/?page=' . ($page + 1), 'audit-page')->content('Вперёд ›'));
-            $nav->append(Builder::a('/' . $lang . '/audit/?page=' . $pages, 'audit-page')->content('Последняя »'));
+            $nav->append(Builder::a('/' . $lang . '/audit/?page=' . $pages, 'Последняя »', 'audit-page'));
         }
 
         return $nav;

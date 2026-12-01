@@ -12,8 +12,6 @@ use Damoony\Core\Http\Response;
 use Damoony\Core\Settings\ProjectSettings;
 use Damoony\Core\Settings\SiteConfig;
 use Damoony\UI\Builder;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
 use Damoony\UI\Node;
 use RuntimeException;
 
@@ -144,19 +142,20 @@ final class algoritm_lang_blocks extends AdminPage
                 $item->append($blockLink);
                 $item->append(Builder::span()->content($block['enabled'] ? ' — включён' : ' — выключен'));
 
-                $form = new Form('admin-block-toggle');
-                $form->method('POST');
-                $form->action('/' . $lang . '/blocks/?project=' . urlencode($project->key) . '&alias=' . urlencode($alias));
-                $form->add(new Input('hidden', '_csrf', $csrf));
-                $form->add(new Input('hidden', 'project', $project->key));
-                $form->add(new Input('hidden', 'alias', $alias));
-                $form->add(new Input('hidden', 'scope', $block['scope']));
-                $form->add(new Input('hidden', 'name', $block['name']));
-                $form->add(new Input('hidden', 'enabled', $block['enabled'] ? '0' : '1'));
-                $switch = Builder::button('submit', 'admin-switch' . ($block['enabled'] ? ' is-on' : ''));
+                $form = Builder::form();
+                $form->wrapper()->attrs()->classAdd('admin-block-toggle');
+                $form->attrs()->add('method', 'POST');
+                $form->attrs()->add('action', '/' . $lang . '/blocks/?project=' . urlencode($project->key) . '&alias=' . urlencode($alias));
+                $form->append(Builder::input('hidden', '_csrf', $csrf));
+                $form->append(Builder::input('hidden', 'project', $project->key));
+                $form->append(Builder::input('hidden', 'alias', $alias));
+                $form->append(Builder::input('hidden', 'scope', $block['scope']));
+                $form->append(Builder::input('hidden', 'name', $block['name']));
+                $form->append(Builder::input('hidden', 'enabled', $block['enabled'] ? '0' : '1'));
+                $switch = Builder::button('', 'submit', 'admin-switch' . ($block['enabled'] ? ' is-on' : ''));
                 $switch->attrs()->add('aria-pressed', $block['enabled'] ? 'true' : 'false');
                 $switch->append(Builder::span('admin-switch-slider'));
-                $form->add($switch);
+                $form->append($switch);
                 $item->append($form);
 
                 $list->append($item);
@@ -174,16 +173,17 @@ final class algoritm_lang_blocks extends AdminPage
 
                 $wrap->append(Builder::h(2)->content('Блок ' . $scope . ':' . $name));
                 if ($editable || $sourceMode) {
-                    $form = new Form('block-editor');
-                    $form->method('POST');
-                    $form->action('/' . $lang . '/blocks/?project=' . urlencode($project->key) . '&alias=' . urlencode($alias) . '&block=' . urlencode($selectedBlock['file']));
-                    $form->add(new Input('hidden', '_csrf', $csrf));
-                    $form->add(new Input('hidden', 'op', 'save_block'));
-                    $form->add(new Input('hidden', 'project', $project->key));
-                    $form->add(new Input('hidden', 'alias', $alias));
-                    $form->add(new Input('hidden', 'scope', $scope));
-                    $form->add(new Input('hidden', 'name', $name));
-                    $form->add(new Input('hidden', 'mode', $sourceMode ? 'source' : 'json'));
+                    $form = Builder::form();
+                    $form->wrapper()->attrs()->classAdd('block-editor');
+                    $form->attrs()->add('method', 'POST');
+                    $form->attrs()->add('action', '/' . $lang . '/blocks/?project=' . urlencode($project->key) . '&alias=' . urlencode($alias) . '&block=' . urlencode($selectedBlock['file']));
+                    $form->append(Builder::input('hidden', '_csrf', $csrf));
+                    $form->append(Builder::input('hidden', 'op', 'save_block'));
+                    $form->append(Builder::input('hidden', 'project', $project->key));
+                    $form->append(Builder::input('hidden', 'alias', $alias));
+                    $form->append(Builder::input('hidden', 'scope', $scope));
+                    $form->append(Builder::input('hidden', 'name', $name));
+                    $form->append(Builder::input('hidden', 'mode', $sourceMode ? 'source' : 'json'));
 
                     $textarea = Builder::el('textarea');
                     $textarea->attrs()->add('id', 'content-editor');
@@ -195,8 +195,8 @@ final class algoritm_lang_blocks extends AdminPage
                         ? (string) $data['source']
                         : (string) (json_encode($data['blocks'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) ?: '[]');
                     $textarea->content($value);
-                    $form->add($textarea);
-                    $form->add(new \Damoony\UI\Components\Button('Сохранить'));
+                    $form->append($textarea);
+                    $form->append(Builder::button('Сохранить'));
                     $wrap->append($form);
                 } else {
                     $wrap->append(Builder::p('admin-warning')->content('Блок доступен только для просмотра.'));

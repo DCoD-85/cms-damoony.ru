@@ -51,7 +51,7 @@ final class ElementLifecycleTest extends TestCase
 
     public function testBuilderTagAddsAttrsAndEscapes(): void
     {
-        $el = Builder::tag('a', ['href' => '/x?a=1&b=2'], false);
+        $el = Builder::el('a', ['href' => '/x?a=1&b=2']);
         $el->content('A & B');
 
         self::assertSame(
@@ -62,7 +62,7 @@ final class ElementLifecycleTest extends TestCase
 
     public function testBuilderTagSelfClosing(): void
     {
-        $el = Builder::tag('input', ['type' => 'text'], true);
+        $el = Builder::el('input', ['type' => 'text']);
 
         self::assertSame('<input type="text" />', $el->release());
     }

@@ -11,9 +11,6 @@ use Damoony\Data\Persona\PersonaRepository;
 use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
-use Damoony\UI\Components\Button;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
 
 final class algoritm_lang_requests extends Page
 {
@@ -78,14 +75,15 @@ final class algoritm_lang_requests extends Page
                 '#' . (string) $request['id'] . ' ' . (string) $request['email'] . ' ' . (string) $request['name'],
             ));
 
-            $form = new Form('admin-action');
-            $form->method('POST');
+            $form = Builder::form();
+            $form->wrapper()->attrs()->classAdd('admin-action');
+            $form->attrs()->add('method', 'POST');
             $csrf = $this->context->service('csrf');
             if ($csrf instanceof Csrf) {
-                $form->csrf($csrf);
+                $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
             }
-            $form->add(new Input('hidden', 'request_id', (string) $request['id']));
-            $form->add(new Button($this->context->lang('admin.approve')));
+            $form->append(Builder::input('hidden', 'request_id', (string) $request['id']));
+            $form->append(Builder::button($this->context->lang('admin.approve')));
             $item->append($form);
             $list->append($item);
         }

@@ -13,8 +13,6 @@ use Damoony\Core\Settings\ProjectSettings;
 use Damoony\Core\Settings\SiteConfig;
 use Damoony\Core\Settings\SiteConfigWriter;
 use Damoony\UI\Builder;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
 use Damoony\UI\Node;
 
 final class algoritm_lang_domain extends AdminPage
@@ -143,19 +141,20 @@ final class algoritm_lang_domain extends AdminPage
             $item->append(Builder::el('strong')->content($block['scope'] . ':' . $block['name']));
             $item->append(Builder::span()->content($block['enabled'] ? ' — включён' : ' — выключен'));
 
-            $form = new Form('domain-block-toggle');
-            $form->method('POST');
-            $form->action('/' . $lang . '/domain/?tab=blocks');
-            $form->add(new Input('hidden', '_csrf', $csrf));
-            $form->add(new Input('hidden', 'project', $project->key));
-            $form->add(new Input('hidden', 'alias', $alias));
-            $form->add(new Input('hidden', 'scope', $block['scope']));
-            $form->add(new Input('hidden', 'name', $block['name']));
-            $form->add(new Input('hidden', 'enabled', $block['enabled'] ? '0' : '1'));
-            $switch = Builder::button('submit', 'admin-switch' . ($block['enabled'] ? ' is-on' : ''));
+            $form = Builder::form();
+            $form->wrapper()->attrs()->classAdd('domain-block-toggle');
+            $form->attrs()->add('method', 'POST');
+            $form->attrs()->add('action', '/' . $lang . '/domain/?tab=blocks');
+            $form->append(Builder::input('hidden', '_csrf', $csrf));
+            $form->append(Builder::input('hidden', 'project', $project->key));
+            $form->append(Builder::input('hidden', 'alias', $alias));
+            $form->append(Builder::input('hidden', 'scope', $block['scope']));
+            $form->append(Builder::input('hidden', 'name', $block['name']));
+            $form->append(Builder::input('hidden', 'enabled', $block['enabled'] ? '0' : '1'));
+            $switch = Builder::button('', 'submit', 'admin-switch' . ($block['enabled'] ? ' is-on' : ''));
             $switch->attrs()->add('aria-pressed', $block['enabled'] ? 'true' : 'false');
             $switch->append(Builder::span('admin-switch-slider'));
-            $form->add($switch);
+            $form->append($switch);
             $item->append($form);
             $list->append($item);
         }
@@ -189,17 +188,18 @@ final class algoritm_lang_domain extends AdminPage
             $active = $project->isAliasAvailable($alias);
             $item = Builder::li()->content($alias . ' — ' . ($active ? 'включён' : 'выключен'));
 
-            $form = new Form('admin-toggle');
-            $form->method('POST');
-            $form->action('/' . $lang . '/domain/?tab=aliases');
-            $form->add(new Input('hidden', '_csrf', $csrf));
-            $form->add(new Input('hidden', 'alias', $alias));
+            $form = Builder::form();
+            $form->wrapper()->attrs()->classAdd('admin-toggle');
+            $form->attrs()->add('method', 'POST');
+            $form->attrs()->add('action', '/' . $lang . '/domain/?tab=aliases');
+            $form->append(Builder::input('hidden', '_csrf', $csrf));
+            $form->append(Builder::input('hidden', 'alias', $alias));
 
-            $switch = Builder::button('submit', 'admin-switch' . ($active ? ' is-on' : ''));
+            $switch = Builder::button('', 'submit', 'admin-switch' . ($active ? ' is-on' : ''));
             $switch->attrs()->add('title', $active ? 'Включён' : 'Выключен');
             $switch->attrs()->add('aria-pressed', $active ? 'true' : 'false');
             $switch->append(Builder::span('admin-switch-slider'));
-            $form->add($switch);
+            $form->append($switch);
             $item->append($form);
             $list->append($item);
         }

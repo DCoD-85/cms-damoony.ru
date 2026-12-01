@@ -59,14 +59,14 @@
     color: var(--text, #1f2933);
 }
 
-.ui-form,
+.ui-form { max-width: 480px; }
+.ui-form > form,
 .ui-form-wrapper form {
     display: flex;
     flex-direction: column;
     gap: var(--ui-gap);
     margin: 0;
 }
-.ui-form-wrapper { max-width: 480px; }
 
 .ui-error {
     margin: 0 0 var(--ui-gap);
@@ -83,7 +83,8 @@
 
 .ui-img { max-width: 100%; height: auto; border-radius: var(--radius, 8px); }
 
-.ui-table {
+.ui-table { width: 100%; overflow-x: auto; }
+.ui-table > table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.95rem;

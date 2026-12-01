@@ -5,9 +5,6 @@ use Damoony\Core\Http\Response;
 use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
-use Damoony\UI\Components\Button;
 
 final class algoritm_lang_tests_first extends Page
 {
@@ -39,10 +36,11 @@ final class algoritm_lang_tests_first extends Page
         $wrap = Builder::div();
         $wrap->append(Builder::h(1)->content($this->context->lang('tests.first_title')));
         
-        $form = new Form(); $form->method('POST');
-        $form->add(new Input('text', 'title'));
-        $form->add(new Input('text', 'body'));
-        $form->add(new Button($this->context->lang('tests.add_item')));
+        $form = Builder::form();
+        $form->attrs()->add('method', 'POST');
+        $form->append(Builder::input('text', 'title'));
+        $form->append(Builder::input('text', 'body'));
+        $form->append(Builder::button($this->context->lang('tests.add_item')));
         $wrap->append($form);
 
         $items = $provider->get([], 50);

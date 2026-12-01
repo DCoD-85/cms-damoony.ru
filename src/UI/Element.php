@@ -4,20 +4,48 @@ declare(strict_types=1);
 
 namespace Damoony\UI;
 
+/**
+ * Ветка дерева: один тег, атрибуты, дети и необязательная обёртка-шелл.
+ *
+ * Обёртка вшита в элемент: release() отдаёт wrapper(element(children)),
+ * append() всегда добавляет детей в element, а не в обёртку.
+ */
 class Element implements Node
 {
+    /** HTML void-элементы: детей иметь не могут. */
+    private const VOID = [
+        'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+        'link', 'meta', 'param', 'source', 'track', 'wbr',
+    ];
+
     /** @var list<Node|string> */
     private array $children = [];
 
     private ?Element $parent = null;
 
+    private ?Element $wrapper = null;
+
     private readonly Attrs $attrs;
 
+    private readonly bool $selfClosing;
+
+    /** Обёртка-шелл: только тег и атрибуты, без детей. */
+    private bool $shell = false;
+
+    /**
+     * @param array<string, string>|bool $attrs массив атрибутов или legacy-флаг selfClosing
+     */
     public function __construct(
         private readonly string $tag,
-        private readonly bool $selfClosing = false,
+        array|bool $attrs = [],
+        ?Element $wrapper = null,
     ) {
-        $this->attrs = new Attrs();
+        $this->selfClosing = is_bool($attrs) && $attrs;
+        $this->attrs = new Attrs(is_array($attrs) ? $attrs : []);
+
+        if ($wrapper !== null) {
+            $this->wrapWith($wrapper);
+        }
     }
 
     public function tag(): string
@@ -30,70 +58,71 @@ class Element implements Node
         return $this->attrs;
     }
 
+    public function wrapper(): ?Element
+    {
+        return $this->wrapper;
+    }
+
+    public function wrapWith(Element $wrapper): self
+    {
+        if ($wrapper === $this) {
+            throw new \InvalidArgumentException('Элемент не может быть обёрткой сам себе');
+        }
+        if ($wrapper->isVoid()) {
+            throw new \InvalidArgumentException('Void-элемент не может быть обёрткой');
+        }
+        if ($wrapper->children() !== [] || $wrapper->wrapper() !== null) {
+            throw new \InvalidArgumentException('Обёртка должна быть пустым шеллом (тег + атрибуты)');
+        }
+
+        $wrapper->shell = true;
+        $this->wrapper = $wrapper;
+
+        return $this;
+    }
+
+    public function isVoid(): bool
+    {
+        return $this->selfClosing || in_array($this->tag, self::VOID, true);
+    }
+
     /** @return list<Node|string> */
     public function children(): array
     {
         return $this->children;
     }
 
-    public function append(Node|string $child): self
+    public function append(Node|string ...$children): static
     {
-        $this->assertAccepts($child);
-        if ($child instanceof Element) {
-            $child->parent = $this;
+        $this->assertContainer();
+
+        foreach ($children as $child) {
+            if ($child instanceof Element) {
+                $child->parent = $this;
+            }
+            $this->children[] = $child;
         }
-        $this->children[] = $child;
+
         return $this;
     }
 
-    public function prepend(Node|string $child): self
+    public function prepend(Node|string ...$children): static
     {
-        $this->assertAccepts($child);
-        if ($child instanceof Element) {
-            $child->parent = $this;
+        $this->assertContainer();
+
+        foreach (array_reverse($children) as $child) {
+            if ($child instanceof Element) {
+                $child->parent = $this;
+            }
+            array_unshift($this->children, $child);
         }
-        array_unshift($this->children, $child);
+
         return $this;
     }
 
-    /**
-     * Правило вставки: что можно вложить в этот элемент.
-     *
-     * Переопределяется компонентами (table/tr/td и т.п.); по умолчанию — всё.
-     */
-    protected function accepts(Node|string $child): bool
+    public function content(string $text): static
     {
-        return true;
-    }
-
-    private function assertAccepts(Node|string $child): void
-    {
-        if ($this->accepts($child)) {
-            return;
-        }
-
-        $class = $this->attrs()->classes() === [] ? '' : ' class="' . implode(' ', $this->attrs()->classes()) . '"';
-
-        throw new \InvalidArgumentException(sprintf(
-            'В <%s%s> нельзя вставлять %s',
-            $this->tag,
-            $class,
-            $this->describe($child),
-        ));
-    }
-
-    private function describe(Node|string $child): string
-    {
-        if (is_string($child)) {
-            return 'текст';
-        }
-        if ($child instanceof self) {
-            $class = $child->attrs()->classes() === [] ? '' : ' class="' . implode(' ', $child->attrs()->classes()) . '"';
-
-            return '<' . $child->tag() . $class . '>';
-        }
-
-        return $child::class;
+        return $this->append($text);
     }
 
     public function parent(): ?Element
@@ -109,38 +138,30 @@ class Element implements Node
             }
         }
         $this->children = [];
-        return $this;
-    }
 
-    public function content(string $text): self
-    {
-        $this->assertAccepts($text);
-        $this->children[] = $text;
         return $this;
     }
 
     public function release(): string
     {
-        $open = '<' . $this->tag . $this->attrs->release();
+        $html = $this->openTag();
 
-        if ($this->selfClosing) {
-            return $open . ' />';
+        if (!$this->isVoid()) {
+            foreach ($this->children as $child) {
+                $html .= $child instanceof Node
+                    ? $child->release()
+                    : $this->esc((string) $child);
+            }
+            $html .= $this->closeTag();
         }
 
-        $open .= '>';
-
-        $inner = '';
-        foreach ($this->children as $child) {
-            $inner .= $child instanceof Node ? $child->release() : $this->esc((string) $child);
+        if ($this->wrapper !== null) {
+            $html = $this->wrapper->openTag() . $html . $this->wrapper->closeTag();
         }
 
-        return $open . $inner . '</' . $this->tag . '>';
+        return $html;
     }
 
-    private function esc(string $value): string
-    {
-        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    }
     /**
      * @param array<string, mixed> $data
      */
@@ -163,11 +184,9 @@ class Element implements Node
         if (isset($data['slot'])) {
             $el->append(new Slot((string) $data['slot']));
         }
-
         if (isset($data['content']) && is_string($data['content'])) {
             $el->content($data['content']);
         }
-
         if (!empty($data['children']) && is_array($data['children'])) {
             foreach ($data['children'] as $child) {
                 if (is_array($child)) {
@@ -181,9 +200,7 @@ class Element implements Node
         return $el;
     }
 
-    /**
-     * @return list<Slot>
-     */
+    /** @return list<Slot> */
     public function findSlots(): array
     {
         $slots = [];
@@ -194,13 +211,13 @@ class Element implements Node
                 $slots = array_merge($slots, $child->findSlots());
             }
         }
+
         return $slots;
     }
 
     public function replaceChild(Node $old, Node $new): self
     {
-        $newChildren = [];
-        foreach ($this->children as $child) {
+        foreach ($this->children as $index => $child) {
             if ($child === $old) {
                 if ($child instanceof Element) {
                     $child->parent = null;
@@ -208,12 +225,38 @@ class Element implements Node
                 if ($new instanceof Element) {
                     $new->parent = $this;
                 }
-                $newChildren[] = $new;
-            } else {
-                $newChildren[] = $child;
+                $this->children[$index] = $new;
+                break;
             }
         }
-        $this->children = $newChildren;
+
         return $this;
+    }
+
+    private function assertContainer(): void
+    {
+        if ($this->isVoid()) {
+            throw new \LogicException("<{$this->tag}> — void-элемент, детей быть не может");
+        }
+        if ($this->shell) {
+            throw new \LogicException('Обёртка — шелл: дети добавляются в элемент, а не в обёртку');
+        }
+    }
+
+    private function openTag(): string
+    {
+        $open = '<' . $this->tag . $this->attrs->release();
+
+        return $this->isVoid() ? $open . ' />' : $open . '>';
+    }
+
+    private function closeTag(): string
+    {
+        return '</' . $this->tag . '>';
+    }
+
+    private function esc(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 }

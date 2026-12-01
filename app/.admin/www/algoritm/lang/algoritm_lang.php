@@ -11,9 +11,6 @@ use Damoony\Data\Admin\AdminAuthService;
 use Damoony\Modules\Admin\AdminModule;
 use Damoony\Modules\AuthAdmin\AdminAccess;
 use Damoony\UI\Builder;
-use Damoony\UI\Components\Button;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
 use Damoony\UI\Node;
 use Damoony\UI\Page\Page;
 
@@ -102,13 +99,13 @@ final class algoritm_lang extends Page
                     $wrap->append(Builder::p('admin-error')->content($error));
                 }
 
-                $form = new Form();
-                $form->method('POST');
-                $form->action('/' . $lang . '/');
-                $form->add(new Input('hidden', '_csrf', $csrf));
-                $form->add(new Input('hidden', 'op', '2fa'));
-                $form->add(new Input('text', 'code'));
-                $form->add(new Button('Подтвердить'));
+                $form = Builder::form();
+                $form->attrs()->add('method', 'POST');
+                $form->attrs()->add('action', '/' . $lang . '/');
+                $form->append(Builder::input('hidden', '_csrf', $csrf));
+                $form->append(Builder::input('hidden', 'op', '2fa'));
+                $form->append(Builder::input('text', 'code'));
+                $form->append(Builder::button('Подтвердить'));
                 $wrap->append($form);
 
                 return $wrap;
@@ -119,13 +116,13 @@ final class algoritm_lang extends Page
                 $wrap->append(Builder::p('admin-error')->content($error));
             }
 
-            $form = new Form();
-            $form->method('POST');
-            $form->action('/' . $lang . '/');
-            $form->add(new Input('hidden', '_csrf', $csrf));
-            $form->add(new Input('text', 'login'));
-            $form->add(new Input('password', 'password'));
-            $form->add(new Button('Войти'));
+            $form = Builder::form();
+            $form->attrs()->add('method', 'POST');
+            $form->attrs()->add('action', '/' . $lang . '/');
+            $form->append(Builder::input('hidden', '_csrf', $csrf));
+            $form->append(Builder::input('text', 'login'));
+            $form->append(Builder::input('password', 'password'));
+            $form->append(Builder::button('Войти'));
             $wrap->append($form);
 
             return $wrap;
@@ -142,7 +139,7 @@ final class algoritm_lang extends Page
         if ($cardLinks !== []) {
             $cards = Builder::div('admin-cards');
             foreach ($cardLinks as $path => $label) {
-                $cards->append(Builder::a('/' . $lang . '/' . $path, 'admin-card')->content($label));
+                $cards->append(Builder::a('/' . $lang . '/' . $path, $label, 'admin-card'));
             }
             $wrap->append($cards);
         }

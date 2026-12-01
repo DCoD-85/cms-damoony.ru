@@ -11,9 +11,6 @@ use Damoony\Data\Persona\PersonaRepository;
 use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
-use Damoony\UI\Components\Button;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
 
 final class algoritm_invite extends Page
 {
@@ -59,15 +56,15 @@ final class algoritm_invite extends Page
             return $wrap;
         }
 
-        $form = new Form();
-        $form->method('POST');
+        $form = Builder::form();
+        $form->attrs()->add('method', 'POST');
         $csrf = $this->context->service('csrf');
         if ($csrf instanceof Csrf) {
-            $form->csrf($csrf);
+            $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
         }
-        $form->add(new Input('password', 'password'));
-        $form->add(new Input('password', 'password2'));
-        $form->add(new Button($this->context->lang('persona.invite_submit')));
+        $form->append(Builder::input('password', 'password'));
+        $form->append(Builder::input('password', 'password2'));
+        $form->append(Builder::button($this->context->lang('persona.invite_submit')));
         $wrap->append($form);
 
         return $wrap;    }

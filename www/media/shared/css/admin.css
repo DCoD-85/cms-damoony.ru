@@ -40,7 +40,7 @@ button.admin-switch { border: 0; padding: 0; background: transparent; }
 .admin-switch.is-on .admin-switch-slider::before { transform: translateX(20px); }
 .admin-accounts { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 10px; }
 .admin-accounts li { padding: 12px; border: 1px solid rgba(0,0,0,.12); border-radius: 8px; }
-.admin-accounts .ui-form-wrapper { margin-top: 8px; }
+.admin-accounts .ui-form { margin-top: 8px; }
 .admin-success { color: #2e7d32; }
 .admin-error { color: #b3261e; }
 .admin-audit { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: .92rem; }
@@ -56,7 +56,7 @@ button.admin-switch { border: 0; padding: 0; background: transparent; }
 .content-main { min-width: 0; }
 .content-preview-link { display: inline-block; margin: 6px 0 12px; }
 .content-editor-text { width: 100%; min-height: 420px; font-family: ui-monospace, Consolas, monospace; }
-.content-form .ui-form-wrapper { margin-top: 10px; }
+.content-form .ui-form { margin-top: 10px; }
 .CodeMirror { border: 1px solid rgba(0,0,0,.16); border-radius: 8px; font-size: .9rem; }
 @media (max-width: 720px) { .content-layout { grid-template-columns: 1fr; } .content-tree { border-right: 0; padding-right: 0; } }
 .content-help { margin: 8px 0 14px; padding: 10px 12px; border: 1px solid rgba(0,0,0,.12); border-radius: 8px; }

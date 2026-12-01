@@ -7,7 +7,7 @@ namespace Damoony\Tests\Unit\UI;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Контракт элементов: каждый ui-* класс из UI\Components имеет правило в elements.css.
+ * Контракт элементов: каждый ui-* класс из Builder имеет правило в elements.css.
  */
 final class ElementsStyleContractTest extends TestCase
 {

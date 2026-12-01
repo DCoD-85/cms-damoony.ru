@@ -44,12 +44,12 @@ final class BlockCodegenTest extends TestCase
             ]],
         ], '$parent', '$ctx');
 
-        self::assertStringContainsString("->method('POST')", $code);
-        self::assertStringContainsString("new Input('hidden', '_csrf', '')", $code);
+        self::assertStringContainsString("Builder::form(['action' => '/send', 'method' => 'POST'])", $code);
+        self::assertStringContainsString("Builder::input('hidden', '_csrf', '')", $code);
         self::assertStringContainsString("->service('csrf')->token()", $code);
-        self::assertStringContainsString("new Input('email', 'email', '')", $code);
+        self::assertStringContainsString("Builder::input('email', 'email', '')", $code);
         self::assertStringContainsString("->attrs()->add('required', 'required')", $code);
-        self::assertStringContainsString('new Option()', $code);
+        self::assertStringContainsString("Builder::option('a')", $code);
     }
 
     public function testTableRendersHeadAndBody(): void
@@ -58,11 +58,11 @@ final class BlockCodegenTest extends TestCase
             ['type' => 'table', 'headers' => ['A'], 'rows' => [['1']]],
         ], '$parent', '$ctx');
 
-        self::assertStringContainsString('new Table();', $code);
-        self::assertStringContainsString('new Thead();', $code);
-        self::assertStringContainsString('new Tbody();', $code);
-        self::assertStringContainsString("new Th('A')", $code);
-        self::assertStringContainsString('new Td();', $code);
+        self::assertStringContainsString('Builder::table();', $code);
+        self::assertStringContainsString('Builder::thead();', $code);
+        self::assertStringContainsString('Builder::tbody();', $code);
+        self::assertStringContainsString("Builder::th('A')", $code);
+        self::assertStringContainsString('Builder::td();', $code);
     }
 
     public function testUnknownTypeIsSkipped(): void

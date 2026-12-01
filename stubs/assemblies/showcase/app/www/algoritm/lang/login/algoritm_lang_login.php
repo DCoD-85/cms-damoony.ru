@@ -5,9 +5,6 @@ use Damoony\Core\Http\Response;
 use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
-use Damoony\UI\Components\Button;
 use Damoony\Core\Security\Csrf;
 
 final class algoritm_lang_login extends Page
@@ -45,19 +42,19 @@ final class algoritm_lang_login extends Page
             }
         }
 
-        $form = new Form();
-        $form->method('POST');
+        $form = Builder::form();
+        $form->attrs()->add('method', 'POST');
         $csrf = $this->context->service('csrf');
-        if ($csrf instanceof Csrf) { $form->csrf($csrf); }
+        if ($csrf instanceof Csrf) { $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token())); }
         
-        $loginInput = new Input('text', 'login', $login);
+        $loginInput = Builder::input('text', 'login', $login);
         $loginInput->attrs()->add('placeholder', $this->context->lang('auth.login'));
-        $form->add($loginInput);
+        $form->append($loginInput);
 
-        $passInput = new Input('password', 'password');
+        $passInput = Builder::input('password', 'password');
         $passInput->attrs()->add('placeholder', $this->context->lang('auth.password'));
-        $form->add($passInput);
-        $form->add(new Button($this->context->lang('auth.submit')));
+        $form->append($passInput);
+        $form->append(Builder::button($this->context->lang('auth.submit')));
 
         $wrap = Builder::div('auth-box');
         $wrap->append(Builder::h(1)->content($this->context->lang('auth.title')));

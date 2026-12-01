@@ -9,9 +9,6 @@ use Damoony\Data\Db\DataProvider\UserProvider;
 use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
-use Damoony\UI\Components\Button;
 
 final class algoritm_lang_registration extends Page
 {
@@ -72,30 +69,30 @@ final class algoritm_lang_registration extends Page
             }
         }
 
-        $form = new Form();
-        $form->method('POST');
+        $form = Builder::form();
+        $form->attrs()->add('method', 'POST');
         $csrf = $this->context->service('csrf');
         if ($csrf instanceof Csrf) {
-            $form->csrf($csrf);
+            $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
         }
 
-        $loginInput = new Input('text', 'login', $login);
+        $loginInput = Builder::input('text', 'login', $login);
         $loginInput->attrs()->add('placeholder', $this->context->lang('auth.login'));
-        $form->add($loginInput);
+        $form->append($loginInput);
 
-        $emailInput = new Input('email', 'email', $email);
+        $emailInput = Builder::input('email', 'email', $email);
         $emailInput->attrs()->add('placeholder', $this->context->lang('auth.email'));
-        $form->add($emailInput);
+        $form->append($emailInput);
 
-        $passInput = new Input('password', 'password');
+        $passInput = Builder::input('password', 'password');
         $passInput->attrs()->add('placeholder', $this->context->lang('auth.password'));
-        $form->add($passInput);
+        $form->append($passInput);
 
-        $pass2Input = new Input('password', 'password2');
+        $pass2Input = Builder::input('password', 'password2');
         $pass2Input->attrs()->add('placeholder', $this->context->lang('auth.password2'));
-        $form->add($pass2Input);
+        $form->append($pass2Input);
 
-        $form->add(new Button($this->context->lang('auth.register_submit')));
+        $form->append(Builder::button($this->context->lang('auth.register_submit')));
 
         $wrap = Builder::div('auth-box');
         $wrap->append(Builder::h(1)->content($this->context->lang('auth.register_title')));

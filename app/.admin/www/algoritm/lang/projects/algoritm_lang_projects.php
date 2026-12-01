@@ -11,9 +11,7 @@ use Damoony\Core\Http\Response;
 use Damoony\Core\Settings\SiteConfig;
 use Damoony\Core\Settings\SiteConfigWriter;
 use Damoony\UI\Builder;
-use Damoony\UI\Components\Button;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
+use Damoony\UI\Element;
 use Damoony\UI\Node;
 
 final class algoritm_lang_projects extends AdminPage
@@ -84,21 +82,22 @@ final class algoritm_lang_projects extends AdminPage
         return $wrap;
     }
 
-    private function toggleForm(string $csrf, string $lang, string $action, string $project, string $target, bool $active): Form
+    private function toggleForm(string $csrf, string $lang, string $action, string $project, string $target, bool $active): Element
     {
-        $form = new Form('admin-toggle');
-        $form->method('POST');
-        $form->action('/' . $lang . '/projects/');
-        $form->add(new Input('hidden', '_csrf', $csrf));
-        $form->add(new Input('hidden', 'op', $action));
-        $form->add(new Input('hidden', 'project', $project));
-        $form->add(new Input('hidden', 'target', $target));
+        $form = Builder::form();
+        $form->wrapper()->attrs()->classAdd('admin-toggle');
+        $form->attrs()->add('method', 'POST');
+        $form->attrs()->add('action', '/' . $lang . '/projects/');
+        $form->append(Builder::input('hidden', '_csrf', $csrf));
+        $form->append(Builder::input('hidden', 'op', $action));
+        $form->append(Builder::input('hidden', 'project', $project));
+        $form->append(Builder::input('hidden', 'target', $target));
 
-        $switch = Builder::button('submit', 'admin-switch' . ($active ? ' is-on' : ''));
+        $switch = Builder::button('', 'submit', 'admin-switch' . ($active ? ' is-on' : ''));
         $switch->attrs()->add('title', $active ? 'Включено' : 'Выключено');
         $switch->attrs()->add('aria-pressed', $active ? 'true' : 'false');
         $switch->append(Builder::span('admin-switch-slider'));
-        $form->add($switch);
+        $form->append($switch);
 
         return $form;
     }

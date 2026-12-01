@@ -11,9 +11,6 @@ use Damoony\Data\Persona\PersonaRepository;
 use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
-use Damoony\UI\Components\Button;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
 
 final class algoritm_lang extends Page
 {
@@ -48,16 +45,16 @@ final class algoritm_lang extends Page
         $wrap->append(Builder::h(1)->content($this->context->lang('persona.title')));
         $wrap->append(Builder::p('persona-intro')->content($this->context->lang('persona.intro')));
 
-        $form = new Form();
-        $form->method('POST');
-        $form->action('/' . $lang . '/login/');
+        $form = Builder::form();
+        $form->attrs()->add('method', 'POST');
+        $form->attrs()->add('action', '/' . $lang . '/login/');
         $csrf = $this->context->service('csrf');
         if ($csrf instanceof Csrf) {
-            $form->csrf($csrf);
+            $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
         }
-        $form->add(new Input('email', 'email'));
-        $form->add(new Input('password', 'password'));
-        $form->add(new Button($this->context->lang('persona.login')));
+        $form->append(Builder::input('email', 'email'));
+        $form->append(Builder::input('password', 'password'));
+        $form->append(Builder::button($this->context->lang('persona.login')));
 
         $wrap->append($form);
         $wrap->append(Builder::p()->append(

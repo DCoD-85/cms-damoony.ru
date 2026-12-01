@@ -9,11 +9,6 @@ use Damoony\Core\Files\Paths;
 use Damoony\Core\Settings\ProjectSettings;
 use Damoony\Core\Settings\SiteConfig;
 use Damoony\UI\Builder;
-use Damoony\UI\Components\Button;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
-use Damoony\UI\Components\Option;
-use Damoony\UI\Components\Select;
 use Damoony\UI\Node;
 
 /**
@@ -48,7 +43,7 @@ final class ContentPageView
         $wrap = Builder::div('admin-box content-admin');
         $wrap->append(Builder::h(1)->content('Контент'));
 
-        $help = Builder::tag('details', ['class' => 'content-help']);
+        $help = Builder::el('details', ['class' => 'content-help']);
         $help->append(Builder::el('summary')->content('Как использовать'));
         $help->append(Builder::el('pre')->content(
             '[{"type":"h1","content":"Заголовок"},'
@@ -92,7 +87,7 @@ final class ContentPageView
         foreach ($pages as $item) {
             $target = '/' . $lang . '/content/?project=' . urlencode($project->key)
                 . '&alias=' . urlencode($alias) . '&path=' . urlencode($item['path']);
-            $tree->append(Builder::a($target, 'content-page' . ($item['path'] === $path ? ' is-active' : ''))->content($item['title']));
+            $tree->append(Builder::a($target, $item['title'], 'content-page' . ($item['path'] === $path ? ' is-active' : '')));
         }
         $layout->append($tree);
 
@@ -101,7 +96,7 @@ final class ContentPageView
             $main->append(Builder::h(2)->content('/' . $path . '/'));
             $preview = $service->previewUrl($project, $alias, $path, $lang);
             if ($preview !== '') {
-                $link = Builder::a($preview, 'content-preview-link')->content('Открыть страницу');
+                $link = Builder::a($preview, 'Открыть страницу', 'content-preview-link');
                 $link->attrs()->add('target', '_blank');
                 $link->attrs()->add('rel', 'noopener');
                 $main->append($link);
@@ -115,14 +110,15 @@ final class ContentPageView
 
             $main->append($this->editorToolbar($service->hints($project, $alias), $sourceMode));
             if ($editable || $sourceMode) {
-                $form = new Form('content-form');
-                $form->method('POST');
-                $form->action('/' . $lang . '/content/');
-                $form->add(new Input('hidden', '_csrf', $csrf));
-                $form->add(new Input('hidden', 'project', $project->key));
-                $form->add(new Input('hidden', 'alias', $alias));
-                $form->add(new Input('hidden', 'path', $path));
-                $form->add(new Input('hidden', 'mode', $sourceMode ? 'source' : 'json'));
+                $form = Builder::form();
+                $form->wrapper()->attrs()->classAdd('content-form');
+                $form->attrs()->add('method', 'POST');
+                $form->attrs()->add('action', '/' . $lang . '/content/');
+                $form->append(Builder::input('hidden', '_csrf', $csrf));
+                $form->append(Builder::input('hidden', 'project', $project->key));
+                $form->append(Builder::input('hidden', 'alias', $alias));
+                $form->append(Builder::input('hidden', 'path', $path));
+                $form->append(Builder::input('hidden', 'mode', $sourceMode ? 'source' : 'json'));
 
                 $textarea = Builder::el('textarea');
                 $textarea->attrs()->add('id', 'content-editor');
@@ -134,12 +130,12 @@ final class ContentPageView
                     ? (string) $source
                     : (string) (json_encode($blocks, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) ?: '[]');
                 $textarea->content($value);
-                $form->add($textarea);
-                $form->add(new Button('Сохранить'));
+                $form->append($textarea);
+                $form->append(Builder::button('Сохранить'));
                 $main->append($form);
 
                 $media = $service->media($project, $alias);
-                $mediaBox = Builder::tag('details', ['class' => 'content-media']);
+                $mediaBox = Builder::el('details', ['class' => 'content-media']);
                 $mediaBox->append(Builder::el('summary')->content('Медиа (' . count($media) . ')'));
                 if ($media === []) {
                     $mediaBox->append(Builder::p()->content('Файлов пока нет.'));
@@ -148,58 +144,60 @@ final class ContentPageView
                     foreach ($media as $item) {
                         $li = Builder::li();
                         $li->append(Builder::span()->content($item['file'] . ' · ' . round($item['size'] / 1024) . ' KB'));
-                        $use = Builder::button('button', 'ui-btn');
+                        $use = Builder::button('', 'button', 'ui-btn');
                         $use->attrs()->add('type', 'button');
                         $use->attrs()->add('data-media-url', $item['url']);
                         $use->content('Вставить URL');
                         $li->append($use);
 
-                        $del = new Form('content-delete');
-                        $del->method('POST');
-                        $del->action('/' . $lang . '/content/?project=' . urlencode($project->key) . '&alias=' . urlencode($alias) . '&path=' . urlencode($path));
+                        $del = Builder::form();
+                        $del->wrapper()->attrs()->classAdd('content-delete');
+                        $del->attrs()->add('method', 'POST');
+                        $del->attrs()->add('action', '/' . $lang . '/content/?project=' . urlencode($project->key) . '&alias=' . urlencode($alias) . '&path=' . urlencode($path));
                         $del->attrs()->add('data-no-ajax', '1');
-                        $del->add(new Input('hidden', '_csrf', $csrf));
-                        $del->add(new Input('hidden', 'op', 'delete'));
-                        $del->add(new Input('hidden', 'project', $project->key));
-                        $del->add(new Input('hidden', 'alias', $alias));
-                        $del->add(new Input('hidden', 'path', $path));
-                        $del->add(new Input('hidden', 'target', $item['target']));
-                        $del->add(new Input('hidden', 'category', $item['category']));
-                        $del->add(new Input('hidden', 'name', $item['name']));
-                        $deleteButton = Builder::button('submit', 'ui-btn');
+                        $del->append(Builder::input('hidden', '_csrf', $csrf));
+                        $del->append(Builder::input('hidden', 'op', 'delete'));
+                        $del->append(Builder::input('hidden', 'project', $project->key));
+                        $del->append(Builder::input('hidden', 'alias', $alias));
+                        $del->append(Builder::input('hidden', 'path', $path));
+                        $del->append(Builder::input('hidden', 'target', $item['target']));
+                        $del->append(Builder::input('hidden', 'category', $item['category']));
+                        $del->append(Builder::input('hidden', 'name', $item['name']));
+                        $deleteButton = Builder::button('', 'submit', 'ui-btn');
                         $deleteButton->attrs()->add('onclick', "return confirm('Удалить файл?')");
                         $deleteButton->content('Удалить');
-                        $del->add($deleteButton);
+                        $del->append($deleteButton);
                         $li->append($del);
 
                         $mediaList->append($li);
                     }
                     $mediaBox->append($mediaList);
                 }
-                $upload = new Form('content-upload');
-                $upload->method('POST');
-                $upload->action('/' . $lang . '/content/?project=' . urlencode($project->key) . '&alias=' . urlencode($alias) . '&path=' . urlencode($path));
+                $upload = Builder::form();
+                $upload->wrapper()->attrs()->classAdd('content-upload');
+                $upload->attrs()->add('method', 'POST');
+                $upload->attrs()->add('action', '/' . $lang . '/content/?project=' . urlencode($project->key) . '&alias=' . urlencode($alias) . '&path=' . urlencode($path));
                 $upload->attrs()->add('enctype', 'multipart/form-data');
                 $upload->attrs()->add('data-no-ajax', '1');
-                $upload->add(new Input('hidden', '_csrf', $csrf));
-                $upload->add(new Input('hidden', 'op', 'upload'));
-                $upload->add(new Input('hidden', 'project', $project->key));
-                $upload->add(new Input('hidden', 'alias', $alias));
-                $upload->add(new Input('hidden', 'path', $path));
+                $upload->append(Builder::input('hidden', '_csrf', $csrf));
+                $upload->append(Builder::input('hidden', 'op', 'upload'));
+                $upload->append(Builder::input('hidden', 'project', $project->key));
+                $upload->append(Builder::input('hidden', 'alias', $alias));
+                $upload->append(Builder::input('hidden', 'path', $path));
 
-                $targetSelect = new Select('target');
-                $targetSelect->add(new Option('content', 'Контент'));
+                $targetSelect = Builder::select('target');
+                $targetSelect->append(Builder::option('content', 'Контент'));
                 $skinRoot = $paths->root() . '/www/media/' . $project->folder . '/' . $alias . '/skin';
                 foreach (glob($skinRoot . '/*', GLOB_ONLYDIR) ?: [] as $skinDir) {
                     $skinName = basename($skinDir);
                     if (preg_match('/^[a-z][a-z0-9_-]*$/', $skinName) === 1) {
-                        $targetSelect->add(new Option('skin:' . $skinName, 'Скин: ' . $skinName));
+                        $targetSelect->append(Builder::option('skin:' . $skinName, 'Скин: ' . $skinName));
                     }
                 }
-                $upload->add($targetSelect);
-                $upload->add(Builder::tag('input', ['type' => 'file', 'name' => 'media']));
-                $upload->add(new Input('text', 'alt'));
-                $upload->add(new Button('Загрузить'));
+                $upload->append($targetSelect);
+                $upload->append(Builder::el('input', ['type' => 'file', 'name' => 'media']));
+                $upload->append(Builder::input('text', 'alt'));
+                $upload->append(Builder::button('Загрузить'));
                 $mediaBox->append($upload);
                 $main->append($mediaBox);
             } else {
@@ -222,7 +220,7 @@ final class ContentPageView
         $bar = Builder::div('content-toolbar');
 
         if (!$php) {
-            $select = Builder::tag('select', ['id' => 'content-insert-block']);
+            $select = Builder::el('select', ['id' => 'content-insert-block']);
             foreach ($hints['types'] as $type) {
                 $option = Builder::el('option');
                 $option->attrs()->add('value', $type);
@@ -230,13 +228,13 @@ final class ContentPageView
                 $select->append($option);
             }
             $bar->append($select);
-            $insert = Builder::button('button', 'ui-btn');
+            $insert = Builder::button('', 'button', 'ui-btn');
             $insert->attrs()->add('data-insert-block', '1');
             $insert->attrs()->add('type', 'button');
             $insert->content('Вставить блок');
             $bar->append($insert);
         } else {
-            $select = Builder::tag('select', ['id' => 'content-insert-method']);
+            $select = Builder::el('select', ['id' => 'content-insert-method']);
             $seen = [];
             foreach ($hints['methods'] as $method) {
                 if (isset($seen[$method['name']])) {
@@ -249,7 +247,7 @@ final class ContentPageView
                 $select->append($option);
             }
             $bar->append($select);
-            $insert = Builder::button('button', 'ui-btn');
+            $insert = Builder::button('', 'button', 'ui-btn');
             $insert->attrs()->add('data-insert-method', '1');
             $insert->attrs()->add('type', 'button');
             $insert->content('Вставить метод');

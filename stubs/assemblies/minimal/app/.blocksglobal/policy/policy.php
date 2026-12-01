@@ -49,13 +49,13 @@ final class blocksglobal_policy implements RegionInterface
         if ($csrf instanceof \Damoony\Core\Security\Csrf) {
             $form->append(Builder::input('hidden', '_csrf', $csrf->token()));
         }
-        $accept = Builder::button('submit', 'btn-accept');
+        $accept = Builder::button('', 'submit', 'btn-accept');
         $accept->content($context->lang('block.policy.accept'));
         $form->append($accept);
         $buttons->append($form);
 
         // Close (JS-only): скрывает banner, БЕЗ cookie. Reload — сервер покажет снова.
-        $decline = Builder::button('button', 'btn-decline');
+        $decline = Builder::button('', 'button', 'btn-decline');
         $decline->attrs()->add('data-action', 'close');
         $decline->content($context->lang('block.policy.decline'));
         $buttons->append($decline);

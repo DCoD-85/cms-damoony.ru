@@ -11,9 +11,6 @@ use Damoony\Data\Persona\PersonaRepository;
 use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
-use Damoony\UI\Components\Button;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
 
 final class algoritm extends Page
 {

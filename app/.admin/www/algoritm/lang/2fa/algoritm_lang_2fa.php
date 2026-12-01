@@ -8,9 +8,6 @@ use Damoony\Admin\Page\AdminPage;
 use Damoony\Core\Http\Response;
 use Damoony\Data\Admin\AdminAuthService;
 use Damoony\UI\Builder;
-use Damoony\UI\Components\Button;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
 use Damoony\UI\Node;
 
 final class algoritm_lang_2fa extends AdminPage
@@ -58,34 +55,34 @@ final class algoritm_lang_2fa extends AdminPage
 
         if ($state['enabled']) {
             $wrap->append(Builder::p('admin-success')->content('2FA включена для аккаунта ' . $session['account']['login']));
-            $form = new Form();
-            $form->method('POST');
-            $form->action('/' . $lang . '/2fa/');
-            $form->add(new Input('hidden', '_csrf', $csrf));
-            $form->add(new Input('hidden', 'op', 'disable'));
-            $form->add(new Button('Выключить 2FA'));
+            $form = Builder::form();
+            $form->attrs()->add('method', 'POST');
+            $form->attrs()->add('action', '/' . $lang . '/2fa/');
+            $form->append(Builder::input('hidden', '_csrf', $csrf));
+            $form->append(Builder::input('hidden', 'op', 'disable'));
+            $form->append(Builder::button('Выключить 2FA'));
             $wrap->append($form);
         } elseif ($state['secret'] === '') {
             $wrap->append(Builder::p()->content('2FA пока не настроена.'));
-            $form = new Form();
-            $form->method('POST');
-            $form->action('/' . $lang . '/2fa/');
-            $form->add(new Input('hidden', '_csrf', $csrf));
-            $form->add(new Input('hidden', 'op', 'start'));
-            $form->add(new Button('Настроить 2FA'));
+            $form = Builder::form();
+            $form->attrs()->add('method', 'POST');
+            $form->attrs()->add('action', '/' . $lang . '/2fa/');
+            $form->append(Builder::input('hidden', '_csrf', $csrf));
+            $form->append(Builder::input('hidden', 'op', 'start'));
+            $form->append(Builder::button('Настроить 2FA'));
             $wrap->append($form);
         } else {
             $wrap->append(Builder::p()->content('Добавьте секрет в приложение-аутентификатор и введите код.'));
             $wrap->append(Builder::p('admin-2fa-secret')->content('Секрет: ' . $state['secret']));
             $wrap->append(Builder::p('admin-2fa-uri')->content('URI: ' . $state['uri']));
 
-            $form = new Form();
-            $form->method('POST');
-            $form->action('/' . $lang . '/2fa/');
-            $form->add(new Input('hidden', '_csrf', $csrf));
-            $form->add(new Input('hidden', 'op', 'confirm'));
-            $form->add(new Input('text', 'code'));
-            $form->add(new Button('Включить 2FA'));
+            $form = Builder::form();
+            $form->attrs()->add('method', 'POST');
+            $form->attrs()->add('action', '/' . $lang . '/2fa/');
+            $form->append(Builder::input('hidden', '_csrf', $csrf));
+            $form->append(Builder::input('hidden', 'op', 'confirm'));
+            $form->append(Builder::input('text', 'code'));
+            $form->append(Builder::button('Включить 2FA'));
             $wrap->append($form);
         }
 

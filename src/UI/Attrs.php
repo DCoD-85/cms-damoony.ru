@@ -18,12 +18,35 @@ final class Attrs
     /** @var array<string, string> */
     private array $data = [];
 
+    /** @param array<string, string> $attributes */
+    public function __construct(array $attributes = [])
+    {
+        foreach ($attributes as $name => $value) {
+            $this->add($name, $value);
+        }
+    }
+
     public function add(string $name, string $value, bool $empty = false): self
     {
+        $name = strtolower($name);
+
+        if ($name === 'class') {
+            return $this->classAdd($value);
+        }
+        if ($name === 'style') {
+            return $this->styleAdd($value);
+        }
         if ($value === '' && !$empty) {
             return $this;
         }
+        if (in_array($name, ['href', 'src', 'action', 'formaction', 'poster'], true)) {
+            $value = in_array($name, ['src', 'poster'], true)
+                ? UrlSanitizer::forSrc($value)
+                : UrlSanitizer::forHref($value);
+        }
+
         $this->attributes[$name] = $value;
+
         return $this;
     }
 

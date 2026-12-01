@@ -12,11 +12,6 @@ use Damoony\Data\Persona\PersonaRepository;
 use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
-use Damoony\UI\Components\Button;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
-use Damoony\UI\Components\Select;
-use Damoony\UI\Components\Option;
 
 final class algoritm_lang extends Page
 {
@@ -181,26 +176,28 @@ final class algoritm_lang extends Page
                 }
                 $item->append(Builder::span('developer-archive')->content($archive));
 
-                $download = new Form('developer-download-form');
-                $download->method('POST');
+                $download = Builder::form();
+                $download->wrapper()->attrs()->classAdd('developer-download-form');
+                $download->attrs()->add('method', 'POST');
                 $csrf = $this->context->service('csrf');
                 if ($csrf instanceof Csrf) {
-                    $download->csrf($csrf);
+                    $download->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
                 }
-                $download->add(new Input('hidden', 'action', 'download'));
-                $download->add(new Input('hidden', 'installation_id', (string) $installation['id']));
-                $download->add(new Button($this->context->lang('developer.download_archive')));
+                $download->append(Builder::input('hidden', 'action', 'download'));
+                $download->append(Builder::input('hidden', 'installation_id', (string) $installation['id']));
+                $download->append(Builder::button($this->context->lang('developer.download_archive')));
                 $item->append($download);
 
-                $form = new Form('developer-reissue-form');
-                $form->method('POST');
+                $form = Builder::form();
+                $form->wrapper()->attrs()->classAdd('developer-reissue-form');
+                $form->attrs()->add('method', 'POST');
                 $csrf = $this->context->service('csrf');
                 if ($csrf instanceof Csrf) {
-                    $form->csrf($csrf);
+                    $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
                 }
-                $form->add(new Input('hidden', 'action', 'reissue'));
-                $form->add(new Input('hidden', 'installation_id', (string) $installation['id']));
-                $form->add(new Button($this->context->lang('developer.reissue')));
+                $form->append(Builder::input('hidden', 'action', 'reissue'));
+                $form->append(Builder::input('hidden', 'installation_id', (string) $installation['id']));
+                $form->append(Builder::button($this->context->lang('developer.reissue')));
                 $item->append($form);
                 $list->append($item);
             }
@@ -209,26 +206,26 @@ final class algoritm_lang extends Page
 
         $wrap->append(Builder::h(2)->content($this->context->lang('developer.new_installation')));
 
-        $form = new Form();
-        $form->method('POST');
+        $form = Builder::form();
+        $form->attrs()->add('method', 'POST');
         $csrf = $this->context->service('csrf');
         if ($csrf instanceof Csrf) {
-            $form->csrf($csrf);
+            $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
         }
-        $form->add(new Input('hidden', 'action', 'create'));
-        $form->add(new Input('text', 'domain'));
-        $select = new Select('assembly');
-        $select->add(new Option('minimal', 'minimal'));
-        $select->add(new Option('showcase', 'showcase'));
-        $form->add($select);
+        $form->append(Builder::input('hidden', 'action', 'create'));
+        $form->append(Builder::input('text', 'domain'));
+        $select = Builder::select('assembly');
+        $select->append(Builder::option('minimal', 'minimal'));
+        $select->append(Builder::option('showcase', 'showcase'));
+        $form->append($select);
 
         foreach (['www', 'persona', 'developer', 'news', 'api', 'docs'] as $alias) {
-            $form->add(new Input('checkbox', 'aliases[]', $alias));
+            $form->append(Builder::input('checkbox', 'aliases[]', $alias));
         }
         foreach (['ru', 'en'] as $langCode) {
-            $form->add(new Input('checkbox', 'langs[]', $langCode));
+            $form->append(Builder::input('checkbox', 'langs[]', $langCode));
         }
-        $form->add(new Button($this->context->lang('developer.submit')));
+        $form->append(Builder::button($this->context->lang('developer.submit')));
         $wrap->append($form);
 
         return $wrap;    }

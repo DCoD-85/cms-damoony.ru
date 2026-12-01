@@ -16,16 +16,6 @@ final class Fragment implements Node
         }
     }
 
-    public function tag(): string
-    {
-        return '';
-    }
-
-    public function attrs(): Attrs
-    {
-        throw new \LogicException('Fragment has no attributes');
-    }
-
     /** @return list<Node|string> */
     public function children(): array
     {
@@ -42,11 +32,6 @@ final class Fragment implements Node
     {
         array_unshift($this->children, $child);
         return $this;
-    }
-
-    public function parent(): ?Element
-    {
-        return null;
     }
 
     public function release(): string

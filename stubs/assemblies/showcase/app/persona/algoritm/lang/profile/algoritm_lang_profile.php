@@ -11,9 +11,6 @@ use Damoony\Data\Persona\PersonaRepository;
 use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
-use Damoony\UI\Components\Button;
-use Damoony\UI\Components\Form;
-use Damoony\UI\Components\Input;
 
 final class algoritm_lang_profile extends Page
 {
@@ -78,15 +75,16 @@ final class algoritm_lang_profile extends Page
             $status = $member === [] ? $this->context->lang('persona.access_none') : (string) $member['status'];
 
             if ($status !== 'active') {
-                $form = new Form('persona-access-form');
-                $form->method('POST');
+                $form = Builder::form();
+                $form->wrapper()->attrs()->classAdd('persona-access-form');
+                $form->attrs()->add('method', 'POST');
                 $csrf = $this->context->service('csrf');
                 if ($csrf instanceof Csrf) {
-                    $form->csrf($csrf);
+                    $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
                 }
-                $hidden = new Input('hidden', 'project', $project);
-                $form->add($hidden);
-                $form->add(new Button($this->context->lang('persona.request_access') . ': ' . $project));
+                $hidden = Builder::input('hidden', 'project', $project);
+                $form->append($hidden);
+                $form->append(Builder::button($this->context->lang('persona.request_access') . ': ' . $project));
                 $wrap->append($form);
             } else {
                 $wrap->append(Builder::p()->content($project . ' — active'));

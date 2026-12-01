@@ -26,8 +26,7 @@ final class BuilderDocumentTest extends TestCase
 
     public function testA(): void
     {
-        $a = Builder::a('/home', 'nav');
-        $a->content('Home');
+        $a = Builder::a('/home', 'Home', 'nav');
         self::assertSame('<a class="nav" href="/home">Home</a>', $a->release());
     }
 
@@ -40,10 +39,10 @@ final class BuilderDocumentTest extends TestCase
     public function testInput(): void
     {
         self::assertSame(
-            '<input type="text" name="q" value="hi" />',
+            '<input class="ui-input" type="text" name="q" value="hi" />',
             Builder::input('text', 'q', 'hi')->release(),
         );
-        self::assertSame('<input type="text" />', Builder::input()->release());
+        self::assertSame('<input class="ui-input" type="text" />', Builder::input()->release());
     }
 
     public function testUlLi(): void
@@ -59,9 +58,8 @@ final class BuilderDocumentTest extends TestCase
 
     public function testButton(): void
     {
-        $b = Builder::button('submit', 'primary');
-        $b->content('Send');
-        self::assertSame('<button class="primary" type="submit">Send</button>', $b->release());
+        $b = Builder::button('Send', 'submit', 'primary');
+        self::assertSame('<button class="ui-btn primary" type="submit">Send</button>', $b->release());
     }
 
     public function testDocumentBasics(): void

@@ -97,7 +97,7 @@ final class BlockEmitter
         }
 
         if ($type === 'img') {
-            $code = $pad . $var . ' = new Img(' . var_export(UrlSanitizer::forSrc($content), true) . ', ' . var_export($alt, true) . ");\n";
+            $code = $pad . $var . ' = Builder::img(' . var_export(UrlSanitizer::forSrc($content), true) . ', ' . var_export($alt, true) . ");\n";
             $code .= $attrs;
             $code .= $pad . $parentVar . '->append(' . $var . ");\n\n";
 
@@ -105,7 +105,8 @@ final class BlockEmitter
         }
 
         if ($type === 'link') {
-            $code = $pad . $var . ' = new Link(' . var_export(UrlSanitizer::forHref($url), true) . ', ' . var_export(strip_tags($content, '<a><strong>'), true) . ");\n";
+            $code = $pad . $var . ' = Builder::a(' . var_export(UrlSanitizer::forHref($url), true) . ");\n";
+            $code .= $pad . $var . '->append(Text::raw(strip_tags(' . var_export($content, true) . ", '<a><strong>')));\n";
             $code .= $attrs;
             $code .= $pad . $parentVar . '->append(Builder::p()->append(' . $var . "));\n\n";
 
@@ -117,7 +118,7 @@ final class BlockEmitter
             if (!in_array($buttonType, ['submit', 'button', 'reset'], true)) {
                 $buttonType = 'submit';
             }
-            $code = $pad . $var . ' = new Button(' . var_export(strip_tags($content, '<a><strong>'), true) . ', ' . var_export($buttonType, true) . ");\n";
+            $code = $pad . $var . ' = Builder::button(' . var_export(strip_tags($content, '<a><strong>'), true) . ', ' . var_export($buttonType, true) . ");\n";
             $code .= $attrs;
             $code .= $pad . $parentVar . '->append(' . $var . ");\n\n";
 
@@ -144,7 +145,7 @@ final class BlockEmitter
                     $itemUrl = var_export(UrlSanitizer::forHref((string) $item['url']), true);
                     $itemTitle = var_export((string) $item['title'], true);
                     $linkVar = $this->counter->next();
-                    $code .= $pad . $linkVar . " = new Link({$itemUrl}, {$itemTitle});\n";
+                    $code .= $pad . $linkVar . " = Builder::a({$itemUrl}, {$itemTitle});\n";
                     $code .= $pad . $var . "->append(Builder::li()->append({$linkVar}));\n";
                 }
             }
@@ -186,19 +187,19 @@ final class BlockEmitter
         $headers = $block['headers'] ?? [];
         $rows = $block['rows'] ?? [];
 
-        $code = $pad . $var . " = new Table();\n";
+        $code = $pad . $var . " = Builder::table();\n";
         $code .= $attrs;
 
         if (is_array($headers) && $headers !== []) {
             $thead = $this->counter->next();
-            $code .= $pad . $thead . " = new Thead();\n";
+            $code .= $pad . $thead . " = Builder::thead();\n";
 
             $trHead = $this->counter->next();
-            $code .= $pad . $trHead . " = new Tr();\n";
+            $code .= $pad . $trHead . " = Builder::tr();\n";
 
             foreach ($headers as $h) {
                 $th = $this->counter->next();
-                $code .= $pad . $th . ' = new Th(' . var_export((string) $h, true) . ");\n";
+                $code .= $pad . $th . ' = Builder::th(' . var_export((string) $h, true) . ");\n";
                 $code .= $pad . $trHead . '->append(' . $th . ");\n";
             }
 
@@ -208,15 +209,15 @@ final class BlockEmitter
 
         if (is_array($rows) && $rows !== []) {
             $tbody = $this->counter->next();
-            $code .= $pad . $tbody . " = new Tbody();\n";
+            $code .= $pad . $tbody . " = Builder::tbody();\n";
 
             foreach ($rows as $row) {
                 $tr = $this->counter->next();
-                $code .= $pad . $tr . " = new Tr();\n";
+                $code .= $pad . $tr . " = Builder::tr();\n";
 
                 foreach ((array) $row as $cell) {
                     $td = $this->counter->next();
-                    $code .= $pad . $td . " = new Td();\n";
+                    $code .= $pad . $td . " = Builder::td();\n";
                     $code .= $pad . $td . '->append(Text::raw(strip_tags(' . var_export((string) $cell, true) . ", '<a><strong>')));\n";
                     $code .= $pad . $tr . '->append(' . $td . ");\n";
                 }

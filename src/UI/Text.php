@@ -22,22 +22,6 @@ final class Text implements Node
         return new self($value, true);
     }
 
-    public function tag(): string
-    {
-        return '';
-    }
-
-    public function attrs(): Attrs
-    {
-        throw new \LogicException('Text has no attributes');
-    }
-
-    /** @return list<Node|string> */
-    public function children(): array
-    {
-        return [];
-    }
-
     public function append(Node|string $child): self
     {
         throw new \LogicException('Cannot append to text');
@@ -46,11 +30,6 @@ final class Text implements Node
     public function prepend(Node|string $child): self
     {
         throw new \LogicException('Cannot prepend to text');
-    }
-
-    public function parent(): ?Element
-    {
-        return null;
     }
 
     public function release(): string
