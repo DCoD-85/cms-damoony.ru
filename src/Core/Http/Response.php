@@ -41,6 +41,31 @@ final class Response
         return new self('', $status, ['location' => $location]);
     }
 
+    /**
+     * Редирект только на локальный путь: защита от open redirect
+     * (абсолютные URL, protocol-relative `//host`, backslash и управляющие символы запрещены).
+     */
+    public static function redirectLocal(string $location, int $status = 302): self
+    {
+        if (!self::isLocalPath($location)) {
+            return self::text('Invalid redirect', 400);
+        }
+
+        return self::redirect($location, $status);
+    }
+
+    public static function isLocalPath(string $location): bool
+    {
+        if ($location === '' || $location[0] !== '/') {
+            return false;
+        }
+        if (str_starts_with($location, '//') || str_contains($location, '\\')) {
+            return false;
+        }
+
+        return preg_match('/[\x00-\x1F\x7F]/', $location) !== 1;
+    }
+
     public static function notFound(string $body = 'Not Found'): self
     {
         return self::text($body, 404);

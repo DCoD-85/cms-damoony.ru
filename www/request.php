@@ -1,21 +1,71 @@
 <?php
+
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
 $isUpdate = ($_GET['mode'] ?? '') === 'update' || ($_POST['mode'] ?? '') === 'update';
 
+// Ограничение частоты: 30 запросов / 10 минут на IP (endpoint публичный и пишет на диск).
+$ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+$bucketDir = $root . '/var/ratelimit-license';
+if (!is_dir($bucketDir)) {
+    @mkdir($bucketDir, 0o775, true);
+}
+$bucketFile = $bucketDir . '/' . hash('sha256', $ip) . '.json';
+$now = time();
+$hits = [];
+if (is_file($bucketFile)) {
+    $stored = json_decode((string) @file_get_contents($bucketFile), true);
+    if (is_array($stored) && isset($stored['hits']) && is_array($stored['hits'])) {
+        foreach ($stored['hits'] as $hit) {
+            if (is_int($hit) && $hit > $now - 600) {
+                $hits[] = $hit;
+            }
+        }
+    }
+}
+if (count($hits) >= 30) {
+    http_response_code(429);
+    header('Retry-After: 600');
+    exit('Too Many Requests');
+}
+$hits[] = $now;
+@file_put_contents($bucketFile, json_encode(['hits' => $hits]), LOCK_EX);
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $domain = trim($_POST['domain'] ?? '');
-    $name   = trim($_POST['name'] ?? '');
-    $email  = trim($_POST['email'] ?? '');
+    // Опциональный общий ключ: включается переменной окружения DAMOONY_INSTALL_KEY.
+    $requiredKey = (string) getenv('DAMOONY_INSTALL_KEY');
+    if ($requiredKey !== '' && !hash_equals($requiredKey, (string) ($_POST['install_key'] ?? ''))) {
+        http_response_code(403);
+        exit('Forbidden');
+    }
+
+    $clean = static fn (string $value): string => (string) preg_replace('/[\x00-\x1F\x7F]/u', '', $value);
+
+    $domain = strtolower($clean(trim((string) ($_POST['domain'] ?? ''))));
+    $name = mb_substr($clean(trim((string) ($_POST['name'] ?? ''))), 0, 100);
+    $email = mb_substr($clean(trim((string) ($_POST['email'] ?? ''))), 0, 190);
 
     if (!preg_match('/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/', $domain)) {
-        die('Некорректный домен');
+        http_response_code(422);
+        exit('Некорректный домен');
+    }
+    if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+        http_response_code(422);
+        exit('Некорректный email');
     }
 
     $key = 'KEY-' . strtoupper(bin2hex(random_bytes(8)));
 
-    $dataDir = __DIR__ . '/../data';
-    @mkdir($dataDir, 0o755, true);
+    $dataDir = $root . '/data';
+    if (!is_dir($dataDir)) {
+        @mkdir($dataDir, 0o755, true);
+    }
     $licFile = $dataDir . '/licenses.json';
-    $licenses = is_file($licFile) ? json_decode(file_get_contents($licFile), true) : [];
+    $licenses = is_file($licFile) ? json_decode((string) file_get_contents($licFile), true) : [];
+    if (!is_array($licenses)) {
+        $licenses = [];
+    }
     $licenses[] = [
         'key' => $key,
         'domain' => $domain,
@@ -24,7 +74,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'status' => 'active',
         'created_at' => date('Y-m-d H:i:s'),
     ];
-    file_put_contents($licFile, json_encode($licenses, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    file_put_contents(
+        $licFile,
+        json_encode($licenses, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n",
+        LOCK_EX,
+    );
 
     $tplFile = __DIR__ . '/stubs/install.sh.tpl';
     if (!is_file($tplFile)) {

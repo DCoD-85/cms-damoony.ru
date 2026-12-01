@@ -36,11 +36,14 @@ final class SkinCookieMiddleware implements MiddlewareInterface
             'samesite' => 'Lax',
         ]);
 
-        $target = $request->query('return') ?? $request->path;
+        $target = $request->query('return');
+        if (!is_string($target) || !Response::isLocalPath($target)) {
+            $target = $request->path;
+        }
         $query = $request->query;
         unset($query['skin'], $query['return']);
         if ($query !== []) {
-            $target .= '?' . http_build_query($query);
+            $target .= (str_contains($target, '?') ? '&' : '?') . http_build_query($query);
         }
 
         return Response::redirect((string) $target, 307);

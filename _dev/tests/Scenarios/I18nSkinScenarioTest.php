@@ -150,4 +150,37 @@ final class I18nSkinScenarioTest extends TestCase
 
         self::assertSame(200, $r->status);
     }
+
+    public function testS19LanguageReturnCannotLeaveSite(): void
+    {
+        $mw = new LanguageCookieMiddleware($this->session());
+        $req = new Request('GET', '/about', query: [
+            'lang' => 'en',
+            'return' => 'https://evil.example/phish',
+        ]);
+        $r = $mw->process($req, fn (): Response => Response::text('unexpected'));
+
+        self::assertSame(307, $r->status);
+        self::assertSame('/about', $r->headers['location']);
+    }
+
+    public function testS19LanguageReturnToLocalPathAllowed(): void
+    {
+        $mw = new LanguageCookieMiddleware($this->session());
+        $req = new Request('GET', '/about', query: ['lang' => 'en', 'return' => '/next']);
+        $r = $mw->process($req, fn (): Response => Response::text('unexpected'));
+
+        self::assertSame(307, $r->status);
+        self::assertSame('/next', $r->headers['location']);
+    }
+
+    public function testS19SkinReturnProtocolRelativeBlocked(): void
+    {
+        $mw = new SkinCookieMiddleware();
+        $req = new Request('GET', '/', query: ['skin' => 'dark', 'return' => '//evil.example']);
+        $r = $mw->process($req, fn (): Response => Response::text('unexpected'));
+
+        self::assertSame(307, $r->status);
+        self::assertSame('/', $r->headers['location']);
+    }
 }

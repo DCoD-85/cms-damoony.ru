@@ -37,9 +37,13 @@ phpstan.neon.local
 /secure/
 /var/
 /storage/
+/data/
 env.php
 .env
 .env.local
+
+# --- Сборки для клиентов (артефакт, собирается packager.php) ---
+/www/downloads/
 
 # --- Prod configs (содержат секреты) ---
 /config/admin.config
