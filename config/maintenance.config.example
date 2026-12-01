@@ -26,6 +26,7 @@
         "tasks": {
             "cleanup": true,
             "content_gc": false,
+            "build_prune": true,
             "backup": true,
             "structure": true,
             "health": true

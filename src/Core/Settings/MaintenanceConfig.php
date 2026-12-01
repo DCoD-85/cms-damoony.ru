@@ -19,6 +19,7 @@ final class MaintenanceConfig
     private const DEFAULT_TASKS = [
         'cleanup' => true,
         'content_gc' => false,
+        'build_prune' => false,
         'backup' => true,
         'structure' => true,
         'health' => true,

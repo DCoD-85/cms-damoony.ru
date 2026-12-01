@@ -35,6 +35,7 @@ final class MaintenanceConfigTest extends TestCase
         self::assertSame([
             'cleanup' => true,
             'content_gc' => false,
+            'build_prune' => false,
             'backup' => true,
             'structure' => true,
             'health' => true,

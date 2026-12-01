@@ -57,10 +57,23 @@ final class SystemCleanCommand implements CommandInterface
         if (!$onlyTrash) {
             $targets = array_merge($targets, glob($this->paths->appRoot() . '/.sess_*', GLOB_ONLYDIR) ?: []);
             $targets = array_merge($targets, glob($this->paths->mediaRoot() . '/.sess_*', GLOB_ONLYDIR) ?: []);
-            $targets = array_merge($targets, glob($this->paths->root() . '/var/wizard/*', GLOB_ONLYDIR) ?: []);
+
+            // Wizard-сессии — это файлы, а не директории; чистим по TTL.
+            $wizardDir = $this->paths->root() . '/var/wizard';
+            if (is_dir($wizardDir)) {
+                $ttl = time() - $this->maintenance->sessionsTtlHours() * 3600;
+                foreach (glob($wizardDir . '/*') ?: [] as $file) {
+                    if (is_file($file) && (int) filemtime($file) < $ttl) {
+                        $targets[] = $file;
+                    }
+                }
+            }
         }
 
-        $targets = array_values(array_unique(array_filter($targets, 'is_dir')));
+        $targets = array_values(array_unique(array_filter(
+            $targets,
+            static fn (string $path): bool => is_dir($path) || is_file($path),
+        )));
 
         if ($targets === []) {
             $r->data = ['force' => $force, 'targets' => [], 'deleted' => 0];
@@ -96,7 +109,7 @@ final class SystemCleanCommand implements CommandInterface
         }
 
         $r->data = ['force' => true, 'targets' => $targets, 'deleted' => $deleted];
-        $context->step('Удалено директорий: ' . $deleted, true);
+        $context->step('Удалено целей: ' . $deleted, true);
 
         $this->pruneLogs($r, $context);
         $this->pruneRateLimit($r, $context);

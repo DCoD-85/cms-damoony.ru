@@ -12,7 +12,7 @@ parameters:
         - ../www/content.php (?)
         - ../www/router.php (?)
         - ../www/forms.php (?)
-    tmpDir: ../var/phpstan
+    tmpDir: ../_dev/var/phpstan
     reportUnmatchedIgnoredErrors: true
     treatPhpDocTypesAsCertain: true
     ignoreErrors: []

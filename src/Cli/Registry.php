@@ -247,6 +247,10 @@ final class Registry
             'health' => $healthCommand,
         ];
 
+        if (isset($persona)) {
+            $cronTasks['build_prune'] = new BuildPruneCommand($paths, $persona);
+        }
+
         $registry->add(new CronRunCommand($paths, $site, $maintenance, $alertCommand, $cronTasks));
         $registry->add(new ReportDailyCommand($paths, $observability, $healthCommand, $alertCommand));
 
