@@ -11,14 +11,29 @@ final class Builder
         return new Element($tag, $selfClosing);
     }
 
-    /** @param array<string, string> $attrs */
-    public static function elA(string $tag, array $attrs = [], bool $selfClosing = false): Element
+    /**
+     * Канонический конструктор произвольного тега с атрибутами.
+     *
+     * @param array<string, string> $attrs
+     */
+    public static function tag(string $tag, array $attrs = [], bool $selfClosing = false): Element
     {
         $el = new Element($tag, $selfClosing);
         foreach ($attrs as $name => $value) {
             $el->attrs()->add($name, $value);
         }
+
         return $el;
+    }
+
+    /**
+     * @deprecated используйте Builder::tag()
+     *
+     * @param array<string, string> $attrs
+     */
+    public static function elA(string $tag, array $attrs = [], bool $selfClosing = false): Element
+    {
+        return self::tag($tag, $attrs, $selfClosing);
     }
 
     public static function div(string $class = ''): Element

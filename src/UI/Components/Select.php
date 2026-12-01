@@ -7,7 +7,7 @@ namespace Damoony\UI\Components;
 use Damoony\UI\Element;
 use Damoony\UI\Node;
 
-class Select extends Element
+final class Select extends Element
 {
     public function __construct(string $name = '')
     {

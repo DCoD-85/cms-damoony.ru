@@ -6,7 +6,7 @@ namespace Damoony\UI\Components;
 
 use Damoony\UI\Element;
 
-class Label extends Element
+final class Label extends Element
 {
     public function __construct(string $text = '', string $for = '')
     {

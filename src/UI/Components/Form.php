@@ -8,7 +8,7 @@ use Damoony\UI\Builder;
 use Damoony\UI\Element;
 use Damoony\UI\Node;
 
-class Form extends Element
+final class Form extends Element
 {
     private Element $formNode;
 

@@ -6,7 +6,7 @@ namespace Damoony\UI\Components;
 
 use Damoony\UI\Element;
 
-class Option extends Element
+final class Option extends Element
 {
     public function __construct(string $value, string $text, bool $selected = false)
     {

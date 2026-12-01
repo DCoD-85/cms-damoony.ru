@@ -7,7 +7,7 @@ namespace Damoony\UI\Components;
 use Damoony\UI\Element;
 use Damoony\UI\Node;
 
-class Button extends Element
+final class Button extends Element
 {
     public function __construct(string $text = '', string $type = 'submit')
     {

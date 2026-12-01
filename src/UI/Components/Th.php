@@ -7,7 +7,7 @@ namespace Damoony\UI\Components;
 use Damoony\UI\Element;
 use Damoony\UI\Node;
 
-class Th extends Element
+final class Th extends Element
 {
     public function __construct(Node|string $content = '')
     {

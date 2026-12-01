@@ -7,7 +7,7 @@ namespace Damoony\UI\Components;
 use Damoony\UI\Element;
 use Damoony\UI\Node;
 
-class Input extends Element
+final class Input extends Element
 {
     public function __construct(string $type = 'text', string $name = '', string $value = '')
     {

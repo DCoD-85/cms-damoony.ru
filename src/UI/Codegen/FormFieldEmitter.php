@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Damoony\UI;
+namespace Damoony\UI\Codegen;
+
+use Damoony\UI\UrlSanitizer;
 
 /**
  * Генерация кода для form/label/input/textarea/select.

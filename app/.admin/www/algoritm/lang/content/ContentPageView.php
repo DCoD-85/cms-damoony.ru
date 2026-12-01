@@ -48,7 +48,7 @@ final class ContentPageView
         $wrap = Builder::div('admin-box content-admin');
         $wrap->append(Builder::h(1)->content('Контент'));
 
-        $help = Builder::elA('details', ['class' => 'content-help']);
+        $help = Builder::tag('details', ['class' => 'content-help']);
         $help->append(Builder::el('summary')->content('Как использовать'));
         $help->append(Builder::el('pre')->content(
             '[{"type":"h1","content":"Заголовок"},'
@@ -139,7 +139,7 @@ final class ContentPageView
                 $main->append($form);
 
                 $media = $service->media($project, $alias);
-                $mediaBox = Builder::elA('details', ['class' => 'content-media']);
+                $mediaBox = Builder::tag('details', ['class' => 'content-media']);
                 $mediaBox->append(Builder::el('summary')->content('Медиа (' . count($media) . ')'));
                 if ($media === []) {
                     $mediaBox->append(Builder::p()->content('Файлов пока нет.'));
@@ -197,7 +197,7 @@ final class ContentPageView
                     }
                 }
                 $upload->add($targetSelect);
-                $upload->add(Builder::elA('input', ['type' => 'file', 'name' => 'media']));
+                $upload->add(Builder::tag('input', ['type' => 'file', 'name' => 'media']));
                 $upload->add(new Input('text', 'alt'));
                 $upload->add(new Button('Загрузить'));
                 $mediaBox->append($upload);
@@ -222,7 +222,7 @@ final class ContentPageView
         $bar = Builder::div('content-toolbar');
 
         if (!$php) {
-            $select = Builder::elA('select', ['id' => 'content-insert-block']);
+            $select = Builder::tag('select', ['id' => 'content-insert-block']);
             foreach ($hints['types'] as $type) {
                 $option = Builder::el('option');
                 $option->attrs()->add('value', $type);
@@ -236,7 +236,7 @@ final class ContentPageView
             $insert->content('Вставить блок');
             $bar->append($insert);
         } else {
-            $select = Builder::elA('select', ['id' => 'content-insert-method']);
+            $select = Builder::tag('select', ['id' => 'content-insert-method']);
             $seen = [];
             foreach ($hints['methods'] as $method) {
                 if (isset($seen[$method['name']])) {

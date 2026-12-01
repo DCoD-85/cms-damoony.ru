@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Damoony\UI\Region;
 
-use Damoony\UI\BlockCodegen;
+use Damoony\UI\Codegen\BlockCodegen;
 
 final class BlockCompiler
 {

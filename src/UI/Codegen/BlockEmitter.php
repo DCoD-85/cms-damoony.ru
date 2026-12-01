@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Damoony\UI;
+namespace Damoony\UI\Codegen;
+
+use Damoony\UI\UrlSanitizer;
 
 /**
  * Генерация PHP-кода для контентных блоков (текст, медиа, списки, контейнеры, таблицы).

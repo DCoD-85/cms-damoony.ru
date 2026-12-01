@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Damoony\UI;
+namespace Damoony\UI\Codegen;
 
 /**
  * Генерирует PHP-код, добавляющий блоки в $parentVar.

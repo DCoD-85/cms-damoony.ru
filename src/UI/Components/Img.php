@@ -6,7 +6,7 @@ namespace Damoony\UI\Components;
 
 use Damoony\UI\Element;
 
-class Img extends Element
+final class Img extends Element
 {
     public function __construct(string $src, string $alt = '')
     {

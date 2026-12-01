@@ -6,7 +6,7 @@ namespace Damoony\UI\Components;
 
 use Damoony\UI\Element;
 
-class Link extends Element
+final class Link extends Element
 {
     public function __construct(string $href, string $text = '')
     {

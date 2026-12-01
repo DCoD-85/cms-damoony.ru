@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Damoony\Tests\Unit\UI;
 
-use Damoony\UI\BlockCodegen;
+use Damoony\UI\Codegen\BlockCodegen;
 use PHPUnit\Framework\TestCase;
 
 final class BlockCodegenTest extends TestCase

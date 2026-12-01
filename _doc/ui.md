@@ -125,6 +125,17 @@ Builder::button('submit', 'btn')->content('Сохранить');
 
 `content()` принимает строку или `Node`; строки экранируются.
 
+## Компоненты и codegen
+
+- `src/UI/Components` — готовые элементы (`Input`, `Button`, `Form`, `Select`,
+  `Table` и т.д.), все классы `final`.
+- `Builder` — короткие фабрики: `Builder::tag($tag, $attrs, $selfClosing)` для
+  произвольного тега; `elA()` оставлен как deprecated-алиас.
+- Осторожно с сигнатурами: `Builder::button($type, $class)` не принимает текст,
+  а `new Button($text, $type)` — принимает.
+- Генерация PHP-кода из JSON-блоков: `Damoony\UI\Codegen\BlockCodegen`
+  (внутри — `BlockEmitter` / `FormFieldEmitter`).
+
 ## AJAX
 
 - страница может вернуть `Response::redirect(...)` — AJAX вернёт `form.redirect`;

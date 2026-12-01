@@ -103,6 +103,11 @@ class Element implements Node
 
     public function clear(): self
     {
+        foreach ($this->children as $child) {
+            if ($child instanceof Element) {
+                $child->parent = null;
+            }
+        }
         $this->children = [];
         return $this;
     }
@@ -197,6 +202,12 @@ class Element implements Node
         $newChildren = [];
         foreach ($this->children as $child) {
             if ($child === $old) {
+                if ($child instanceof Element) {
+                    $child->parent = null;
+                }
+                if ($new instanceof Element) {
+                    $new->parent = $this;
+                }
                 $newChildren[] = $new;
             } else {
                 $newChildren[] = $child;

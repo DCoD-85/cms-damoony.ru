@@ -7,7 +7,7 @@ namespace Damoony\UI\Components;
 use Damoony\UI\Element;
 use Damoony\UI\Node;
 
-class Thead extends Element
+final class Thead extends Element
 {
     public function __construct()
     {

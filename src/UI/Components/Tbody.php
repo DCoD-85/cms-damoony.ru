@@ -7,7 +7,7 @@ namespace Damoony\UI\Components;
 use Damoony\UI\Element;
 use Damoony\UI\Node;
 
-class Tbody extends Element
+final class Tbody extends Element
 {
     public function __construct()
     {

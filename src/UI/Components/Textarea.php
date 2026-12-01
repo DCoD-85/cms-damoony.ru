@@ -6,7 +6,7 @@ namespace Damoony\UI\Components;
 
 use Damoony\UI\Element;
 
-class Textarea extends Element
+final class Textarea extends Element
 {
     public function __construct(string $name = '', string $value = '', int $rows = 3)
     {
