@@ -72,6 +72,14 @@ class Page implements PageInterface
     }
 
     /**
+     * Хук для изменения собранного дерева до рендера.
+     * Здесь можно найти узлы через find()/findAll() и поправить их.
+     */
+    protected function beforeRender(Node $node): void
+    {
+    }
+
+    /**
      * Финальная точка входа. Движок сам решает, как рендерить результат.
      */
     final public function default(): Node|Response|null
@@ -81,7 +89,13 @@ class Page implements PageInterface
             return $guard;
         }
 
-        return $this->content();
+        $result = $this->content();
+
+        if ($result instanceof Node) {
+            $this->beforeRender($result);
+        }
+
+        return $result;
     }
 
     public function isAjax(): bool

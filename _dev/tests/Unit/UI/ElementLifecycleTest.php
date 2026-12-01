@@ -35,6 +35,36 @@ final class ElementLifecycleTest extends TestCase
         self::assertNull($child->parent());
     }
 
+    public function testWrapperIsSeparateAndRemovable(): void
+    {
+        $form = new Element('form');
+        $form->attrs()->add('method', 'post');
+        $wrapper = new Element('div', ['class' => 'ui-form']);
+
+        $form->wrapWith($wrapper);
+
+        self::assertTrue($form->hasWrapper());
+        self::assertSame($wrapper, $form->wrapper());
+        self::assertSame([], $form->children());
+        self::assertSame('post', $form->attrs()->get('method'));
+        self::assertSame(['ui-form'], $form->wrapper()->attrs()->classes());
+
+        $form->withoutWrapper();
+
+        self::assertFalse($form->hasWrapper());
+        self::assertSame('<form method="post"></form>', $form->release());
+    }
+
+    public function testWrapperCanBeReplaced(): void
+    {
+        $form = new Element('form');
+        $form->wrapWith(new Element('div', ['class' => 'old']));
+        $form->wrapWith(new Element('section', ['class' => 'new']));
+
+        self::assertSame('section', $form->wrapper()->tag());
+        self::assertSame('<section class="new"><form></form></section>', $form->release());
+    }
+
     public function testBuilderTagAddsAttrsAndEscapes(): void
     {
         $el = Builder::el('a', ['href' => '/x?a=1&b=2']);

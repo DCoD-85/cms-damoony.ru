@@ -163,7 +163,42 @@ $form->append(Builder::input('hidden', 'id', '1'));      // в <form>
 `ui-field-submit`, `ui-field-select`. Так можно точечно стилизовать тип поля.
 
 Обёртка настраивается через `wrapper()->attrs()`; заменить её — `wrapWith()`,
-но только пустым шеллом (`<div>` + attrs).
+но только пустым шеллом (`<div>` + attrs). Снять — `withoutWrapper()`,
+проверить наличие — `hasWrapper()`.
+
+```php
+$form->wrapper()->attrs()->classAdd('ui-form--narrow');
+$form->wrapWith(Builder::el('section', ['class' => 'panel']));
+$form->withoutWrapper();
+```
+
+Wrapper не входит в `children()` и не имеет `parent()` — это шелл, не ветка дерева.
+
+### Поиск по дереву
+
+```php
+$input = $node->findByTag('input');
+$error = $node->findByClass('has-error');
+$fields = $node->findAll(
+    static fn (Element $el): bool => $el->attrs()->has('name'),
+);
+```
+
+Поиск идёт только по потомкам через `children()`; сам узел и wrapper не проверяются.
+Для wrapper — отдельный `wrapper()`.
+
+Точка вызова — хук `Page::beforeRender(Node $node)`: дерево уже собрано,
+но ещё не отрендерено.
+
+```php
+protected function beforeRender(Node $node): void
+{
+    $input = $node->findByTag('input');
+    if ($input instanceof Element) {
+        $input->attrs()->classAdd('has-error');
+    }
+}
+```
 
 ### CSRF
 

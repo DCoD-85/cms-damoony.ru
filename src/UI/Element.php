@@ -60,6 +60,18 @@ class Element implements Node
         return $this->wrapper;
     }
 
+    public function hasWrapper(): bool
+    {
+        return $this->wrapper !== null;
+    }
+
+    public function withoutWrapper(): static
+    {
+        $this->wrapper = null;
+
+        return $this;
+    }
+
     public function wrapWith(Element $wrapper): self
     {
         if ($wrapper === $this) {
@@ -87,6 +99,66 @@ class Element implements Node
     public function children(): array
     {
         return $this->children;
+    }
+
+    /**
+     * Первый потомок, подходящий под предикат. Сам элемент и wrapper не проверяются.
+     *
+     * @param callable(Element): bool $predicate
+     */
+    public function find(callable $predicate): ?Element
+    {
+        foreach ($this->children as $child) {
+            if (!$child instanceof Element) {
+                continue;
+            }
+            if ($predicate($child)) {
+                return $child;
+            }
+
+            $found = $child->find($predicate);
+            if ($found !== null) {
+                return $found;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Все потомки, подходящие под предикат.
+     *
+     * @param callable(Element): bool $predicate
+     *
+     * @return list<Element>
+     */
+    public function findAll(callable $predicate): array
+    {
+        $found = [];
+
+        foreach ($this->children as $child) {
+            if (!$child instanceof Element) {
+                continue;
+            }
+            if ($predicate($child)) {
+                $found[] = $child;
+            }
+            $found = array_merge($found, $child->findAll($predicate));
+        }
+
+        return $found;
+    }
+
+    public function findByTag(string $tag): ?Element
+    {
+        return $this->find(static fn (Element $el): bool => $el->tag() === $tag);
+    }
+
+    public function findByClass(string $class): ?Element
+    {
+        return $this->find(
+            static fn (Element $el): bool => in_array($class, $el->attrs()->classes(), true),
+        );
     }
 
     public function append(Node|string ...$children): static
