@@ -19,7 +19,8 @@ final class BranchTest extends TestCase
         self::assertSame('ui-form', $form->wrapper()?->attrs()->get('class') ?? implode(' ', $form->wrapper()->attrs()->classes()));
         self::assertSame(
             '<div class="ui-form"><form action="/save/" method="post">'
-            . '<input class="ui-input" type="email" name="email" /></form></div>',
+            . '<div class="ui-field ui-field-email"><input class="ui-input" type="email" name="email" /></div>'
+            . '</form></div>',
             $form->release(),
         );
     }
@@ -72,6 +73,59 @@ final class BranchTest extends TestCase
         self::assertSame('<a href="#">x</a>', Builder::a('javascript:alert(1)', 'x')->release());
         self::assertSame('<img src="" />', Builder::img('javascript:alert(1)')->release());
         self::assertSame('<form action="#"></form>', Builder::el('form', ['action' => 'javascript:alert(1)'])->release());
+    }
+
+    public function testHiddenHasNoWrapper(): void
+    {
+        $hidden = Builder::input('hidden', 'csrf');
+
+        self::assertNull($hidden->wrapper());
+        self::assertSame('<input class="ui-input" type="hidden" name="csrf" />', $hidden->release());
+    }
+
+    public function testSelectHasFieldWrapper(): void
+    {
+        $select = Builder::select('topic')->append(Builder::option('a', 'A'));
+
+        self::assertSame('select', $select->tag());
+        self::assertSame('ui-field ui-field-select', implode(' ', $select->wrapper()->attrs()->classes()));
+        self::assertSame(
+            '<div class="ui-field ui-field-select"><select class="ui-select" name="topic">'
+            . '<option value="a">A</option></select></div>',
+            $select->release(),
+        );
+    }
+
+    public function testOptionHasNoWrapper(): void
+    {
+        $option = Builder::option('a', 'A');
+
+        self::assertNull($option->wrapper());
+        self::assertSame('<option value="a">A</option>', $option->release());
+    }
+
+    public function testLabelHasFieldWrapper(): void
+    {
+        $label = Builder::label('Логин', 'reg-login');
+
+        self::assertSame('label', $label->tag());
+        self::assertSame('ui-field ui-field-label', implode(' ', $label->wrapper()->attrs()->classes()));
+        self::assertSame(
+            '<div class="ui-field ui-field-label"><label class="ui-label" for="reg-login">Логин</label></div>',
+            $label->release(),
+        );
+    }
+
+    public function testPlainAcceptsTextAndNodes(): void
+    {
+        $plain = Builder::plain('Логин', Builder::el('b')->content('важно'));
+
+        self::assertSame('div', $plain->tag());
+        self::assertNull($plain->wrapper());
+        self::assertSame(
+            '<div class="ui-plain">Логин<b>важно</b></div>',
+            $plain->release(),
+        );
     }
 
     public function testTextLeafIsEscapedByDefault(): void

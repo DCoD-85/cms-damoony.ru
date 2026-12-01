@@ -15,6 +15,7 @@ use Damoony\Core\I18n\Translator;
 use Damoony\Core\Module\PageRoute;
 use Damoony\Core\Routing\RouteMatch;
 use Damoony\Core\Security\Csrf;
+use Damoony\UI\Builder;
 use Damoony\UI\Document;
 use Damoony\UI\Node;
 use Damoony\UI\Page\PageInterface;
@@ -111,6 +112,9 @@ final class PageHandler implements PageHandlerInterface
             $regions = $loader->load($domain);
         }
 
+        $csrfService = $context->service('csrf');
+        Builder::withCsrf($csrfService instanceof Csrf ? $csrfService : null);
+
         try {
             /** @var PageInterface $page */
             $page = new $class($context, $regions, $match->args);
@@ -120,6 +124,8 @@ final class PageHandler implements PageHandlerInterface
             return $this->toResponse($result, $domain, $context, $regions, $page->ajaxBlocks(), $debugTime, $page->getScheme(), $moduleRoute);
         } catch (\Throwable $e) {
             return ErrorPage::serverError($domain->language, $this->debugDetail($e->getMessage()));
+        } finally {
+            Builder::withCsrf(null);
         }
     }
 

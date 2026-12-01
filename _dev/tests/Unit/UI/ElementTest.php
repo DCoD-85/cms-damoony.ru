@@ -17,7 +17,7 @@ final class ElementTest extends TestCase
 
     public function testSelfClosing(): void
     {
-        $e = new Element('img', true);
+        $e = new Element('img');
         self::assertSame('<img />', $e->release());
     }
 

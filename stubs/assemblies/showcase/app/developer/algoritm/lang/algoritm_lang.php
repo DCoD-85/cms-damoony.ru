@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace {{namespace}}\developer;
 
 use Damoony\Core\Http\Response;
-use Damoony\Core\Security\Csrf;
 use Damoony\Cli\Support\PersonaTokens;
 use Damoony\Data\Persona\PersonaAuth;
 use Damoony\Data\Persona\PersonaRepository;
@@ -179,10 +178,6 @@ final class algoritm_lang extends Page
                 $download = Builder::form();
                 $download->wrapper()->attrs()->classAdd('developer-download-form');
                 $download->attrs()->add('method', 'POST');
-                $csrf = $this->context->service('csrf');
-                if ($csrf instanceof Csrf) {
-                    $download->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
-                }
                 $download->append(Builder::input('hidden', 'action', 'download'));
                 $download->append(Builder::input('hidden', 'installation_id', (string) $installation['id']));
                 $download->append(Builder::button($this->context->lang('developer.download_archive')));
@@ -191,10 +186,6 @@ final class algoritm_lang extends Page
                 $form = Builder::form();
                 $form->wrapper()->attrs()->classAdd('developer-reissue-form');
                 $form->attrs()->add('method', 'POST');
-                $csrf = $this->context->service('csrf');
-                if ($csrf instanceof Csrf) {
-                    $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
-                }
                 $form->append(Builder::input('hidden', 'action', 'reissue'));
                 $form->append(Builder::input('hidden', 'installation_id', (string) $installation['id']));
                 $form->append(Builder::button($this->context->lang('developer.reissue')));
@@ -208,10 +199,6 @@ final class algoritm_lang extends Page
 
         $form = Builder::form();
         $form->attrs()->add('method', 'POST');
-        $csrf = $this->context->service('csrf');
-        if ($csrf instanceof Csrf) {
-            $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
-        }
         $form->append(Builder::input('hidden', 'action', 'create'));
         $form->append(Builder::input('text', 'domain'));
         $select = Builder::select('assembly');

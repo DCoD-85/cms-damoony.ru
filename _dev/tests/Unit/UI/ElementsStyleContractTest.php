@@ -18,6 +18,7 @@ final class ElementsStyleContractTest extends TestCase
         'ui-select',
         'ui-label',
         'ui-form',
+        'ui-field',
         'ui-form-wrapper',
         'ui-table',
         'ui-thead',

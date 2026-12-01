@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace {{namespace}}\www;
 use Damoony\Core\Http\Response;
+use Damoony\Core\Flash;
 use Damoony\Core\Security\Csrf;
 use Damoony\Core\Settings\SiteConfig;
 use Damoony\Data\Db\Connection;
@@ -69,41 +70,55 @@ final class algoritm_lang_registration extends Page
             }
         }
 
-        $form = Builder::form();
-        $form->attrs()->add('method', 'POST');
-        $csrf = $this->context->service('csrf');
-        if ($csrf instanceof Csrf) {
-            $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
+        if ($errors !== []) {
+            $flash = $this->context->service('flash');
+            if ($flash instanceof Flash) {
+                foreach ($errors as $error) {
+                    $flash->add('error', $error);
+                }
+            }
         }
 
-        $loginInput = Builder::input('text', 'login', $login);
-        $loginInput->attrs()->add('placeholder', $this->context->lang('auth.login'));
-        $form->append($loginInput);
+        $form = Builder::form();
+        $form->attrs()->add('method', 'POST');
+        $form->attrs()->add('action', '/' . $lang . '/registration/');
+        $form->wrapper()->attrs()->classAdd('auth-form');
 
-        $emailInput = Builder::input('email', 'email', $email);
-        $emailInput->attrs()->add('placeholder', $this->context->lang('auth.email'));
-        $form->append($emailInput);
+        $table = Builder::el('table', ['class' => 'ui-form-table']);
+        $tbody = Builder::tbody();
 
-        $passInput = Builder::input('password', 'password');
-        $passInput->attrs()->add('placeholder', $this->context->lang('auth.password'));
-        $form->append($passInput);
+        $fields = [
+            ['login', 'text', 'auth.login', $login, 'username'],
+            ['email', 'email', 'auth.email', $email, 'email'],
+            ['password', 'password', 'auth.password', '', 'new-password'],
+            ['password2', 'password', 'auth.password2', '', 'new-password'],
+        ];
 
-        $pass2Input = Builder::input('password', 'password2');
-        $pass2Input->attrs()->add('placeholder', $this->context->lang('auth.password2'));
-        $form->append($pass2Input);
+        foreach ($fields as [$name, $type, $labelKey, $value, $autocomplete]) {
+            $id = 'reg-' . $name;
+            $input = Builder::input($type, $name, $value);
+            $input->attrs()->add('id', $id);
+            $input->attrs()->add('autocomplete', $autocomplete);
+            $input->attrs()->add('required', 'required');
+            if ($type === 'password') {
+                $input->attrs()->add('minlength', '8');
+            }
 
-        $form->append(Builder::button($this->context->lang('auth.register_submit')));
+            $tbody->append(Builder::tr()->append(
+                Builder::th(Builder::label($this->context->lang($labelKey), $id)),
+                Builder::td($input),
+            ));
+        }
+
+        $tbody->append(Builder::tr()->append(
+            Builder::th(),
+            Builder::td(Builder::button($this->context->lang('auth.register_submit'))),
+        ));
+        $table->append($tbody);
+        $form->append($table);
 
         $wrap = Builder::div('auth-box');
         $wrap->append(Builder::h(1)->content($this->context->lang('auth.register_title')));
-
-        if ($errors !== []) {
-            $list = Builder::ul('ui-error');
-            foreach ($errors as $error) {
-                $list->append(Builder::li()->content($error));
-            }
-            $wrap->append($list);
-        }
 
         $wrap->append($form);
         $wrap->append(Builder::p()->append(

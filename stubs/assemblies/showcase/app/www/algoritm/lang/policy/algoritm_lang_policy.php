@@ -37,10 +37,6 @@ final class algoritm_lang_policy extends Page
             $form->wrapper()->attrs()->classAdd('policy-accept-form');
             $form->attrs()->add('action', '/' . $lang . '/policy/accept');
             $form->attrs()->add('method', 'POST');
-            $csrf = $this->context->service('csrf');
-            if ($csrf instanceof \Damoony\Core\Security\Csrf) {
-                $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
-            }
             $form->append(Builder::button($this->context->lang('policy.accept'), 'submit'));
             $content->append($form);
         }

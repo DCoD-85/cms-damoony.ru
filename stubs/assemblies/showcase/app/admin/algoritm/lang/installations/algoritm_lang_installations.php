@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace {{namespace}}\admin;
 
 use Damoony\Core\Http\Response;
-use Damoony\Core\Security\Csrf;
 use Damoony\Data\Persona\PersonaAuth;
 use Damoony\Data\Persona\PersonaRepository;
 use Damoony\UI\Page\Page;
@@ -68,10 +67,6 @@ final class algoritm_lang_installations extends Page
             $form = Builder::form();
             $form->wrapper()->attrs()->classAdd('admin-action');
             $form->attrs()->add('method', 'POST');
-            $csrf = $this->context->service('csrf');
-            if ($csrf instanceof Csrf) {
-                $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
-            }
             $form->append(Builder::input('hidden', 'installation_id', (string) $installation['id']));
             $form->append(Builder::button($this->context->lang('admin.approve')));
             $item->append($form);

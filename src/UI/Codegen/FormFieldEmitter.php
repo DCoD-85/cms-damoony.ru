@@ -65,13 +65,6 @@ final class FormFieldEmitter
         $code = $pad . $var . ' = Builder::form(' . $options . ");\n";
         $code .= $attrs;
 
-        if ($method === 'POST') {
-            $csrfVar = $this->counter->next();
-            $code .= $pad . $csrfVar . " = Builder::input('hidden', '_csrf', '');\n";
-            $code .= $pad . $csrfVar . "->attrs()->add('value', " . $contextVar . "->service('csrf')->token());\n";
-            $code .= $pad . $var . '->append(' . $csrfVar . ");\n";
-        }
-
         if (is_array($children) && $children !== []) {
             /** @var list<array<string, mixed>> $children */
             $code .= $renderChildren($children, $var, $contextVar, $indent);

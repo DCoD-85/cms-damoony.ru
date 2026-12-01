@@ -35,20 +35,6 @@ final class ElementLifecycleTest extends TestCase
         self::assertNull($child->parent());
     }
 
-    public function testReplaceChildRebindsParent(): void
-    {
-        $root = new Element('div');
-        $old = new Element('p');
-        $new = new Element('span');
-        $root->append($old);
-
-        $root->replaceChild($old, $new);
-
-        self::assertNull($old->parent());
-        self::assertSame($root, $new->parent());
-        self::assertSame([$new], $root->children());
-    }
-
     public function testBuilderTagAddsAttrsAndEscapes(): void
     {
         $el = Builder::el('a', ['href' => '/x?a=1&b=2']);

@@ -22,11 +22,11 @@ final class Document
 
         $this->html->append($this->head)->append($this->body);
 
-        $charset = new Element('meta', true);
+        $charset = new Element('meta');
         $charset->attrs()->add('charset', 'utf-8');
         $this->head->append($charset);
 
-        $viewport = new Element('meta', true);
+        $viewport = new Element('meta');
         $viewport->attrs()->add('name', 'viewport');
         $viewport->attrs()->add('content', 'width=device-width, initial-scale=1.0');
         $this->head->append($viewport);

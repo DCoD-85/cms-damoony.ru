@@ -8,7 +8,10 @@ use Damoony\Admin\Policy\AdminPolicy;
 use Damoony\Data\Admin\AdminAuthService;
 use Damoony\Modules\Admin\AdminModule;
 use Damoony\Modules\AuthAdmin\AdminAccess;
+use Damoony\UI\Builder;
 use Damoony\UI\Page\Page;
+use Damoony\UI\Region\RegionContext;
+use Damoony\UI\Region\RegionRegistry;
 
 /**
  * Базовая страница админки: IP-политика + серверная сессия.
@@ -17,6 +20,17 @@ use Damoony\UI\Page\Page;
 abstract class AdminPage extends Page
 {
     private const CSRF_COOKIE = 'ADMIN_CSRF';
+
+    /**
+     * В админке свой cookie-CSRF, поэтому авто-CSRF Builder отключаем.
+     *
+     * @param array<string, string> $args
+     */
+    public function __construct(RegionContext $context, RegionRegistry $regions, array $args = [])
+    {
+        parent::__construct($context, $regions, $args);
+        Builder::withCsrf(null);
+    }
 
     /**
      * @return array{account: array<string, mixed>, role: string, scope: string, session_id: int}|null

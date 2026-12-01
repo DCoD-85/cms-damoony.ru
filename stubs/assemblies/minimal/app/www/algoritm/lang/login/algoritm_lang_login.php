@@ -5,7 +5,6 @@ use Damoony\Core\Http\Response;
 use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
-use Damoony\Core\Security\Csrf;
 
 final class algoritm_lang_login extends Page
 {
@@ -44,8 +43,6 @@ final class algoritm_lang_login extends Page
 
         $form = Builder::form();
         $form->attrs()->add('method', 'POST');
-        $csrf = $this->context->service('csrf');
-        if ($csrf instanceof Csrf) { $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token())); }
         
         $loginInput = Builder::input('text', 'login', $login);
         $loginInput->attrs()->add('placeholder', $this->context->lang('auth.login'));

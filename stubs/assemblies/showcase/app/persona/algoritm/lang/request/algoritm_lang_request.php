@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace {{namespace}}\persona;
 
 use Damoony\Core\Http\Response;
-use Damoony\Core\Security\Csrf;
 use Damoony\Data\Persona\PersonaAuth;
 use Damoony\Data\Persona\PersonaRepository;
 use Damoony\UI\Page\Page;
@@ -71,10 +70,6 @@ final class algoritm_lang_request extends Page
 
         $form = Builder::form();
         $form->attrs()->add('method', 'POST');
-        $csrf = $this->context->service('csrf');
-        if ($csrf instanceof Csrf) {
-            $form->append(Builder::input('hidden', $csrf->fieldName(), $csrf->token()));
-        }
         $form->append(Builder::input('text', 'name'));
         $form->append(Builder::input('email', 'email'));
         $form->append(Builder::input('text', 'comment'));

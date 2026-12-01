@@ -4,17 +4,30 @@ declare(strict_types=1);
 
 namespace Damoony\UI;
 
+use Damoony\Core\Security\Csrf;
+
 /**
  * Единственная точка сборки UI.
  *
  * el()   — голая ветка: тег + attrs + необязательная обёртка.
  * text() — лист.
  *
- * Все структурные фабрики (form, table) идут через branch(): элемент получает
- * вшитую обёртку, а дети добавляются в элемент, не в обёртку.
+ * Все фабрики идут через branch(): обёртка вшита в элемент, дети добавляются
+ * в элемент. Обёртка есть только у визуальных компонентов; технические узлы
+ * (hidden, option, thead/tr/td, ul/li) остаются голыми — иначе ломается HTML.
  */
 final class Builder
 {
+    private static ?Csrf $csrf = null;
+
+    /**
+     * Включает автоматический CSRF-hidden для всех Builder::form() в запросе.
+     */
+    public static function withCsrf(?Csrf $csrf): void
+    {
+        self::$csrf = $csrf;
+    }
+
     /**
      * @param array<string, string> $attrs
      */
@@ -35,7 +48,17 @@ final class Builder
      */
     public static function form(array $attrs = [], Node|string ...$inside): Element
     {
-        return self::branch('form', 'ui-form', $attrs, ...$inside);
+        $form = self::branch('form', 'ui-form', $attrs, ...$inside);
+
+        if (self::$csrf !== null) {
+            $form->prepend(self::el('input', [
+                'type' => 'hidden',
+                'name' => self::$csrf->fieldName(),
+                'value' => self::$csrf->token(),
+            ]));
+        }
+
+        return $form;
     }
 
     /**
@@ -46,82 +69,14 @@ final class Builder
         return self::branch('table', 'ui-table', $attrs, ...$inside);
     }
 
-    // ---- обычные теги -----------------------------------------------------
+    // ---- визуальные компоненты -------------------------------------------
 
-    public static function div(string $class = ''): Element
+    public static function button(string $text = '', string $type = 'submit', string $class = ''): Element
     {
-        return self::el('div', self::classAttr($class));
+        $attrs = ['type' => $type] + self::classAttr(self::mergeClass('ui-btn', $class));
+
+        return self::branch('button', self::fieldWrapper($type), $attrs, ...($text === '' ? [] : [$text]));
     }
-
-    public static function span(string $class = ''): Element
-    {
-        return self::el('span', self::classAttr($class));
-    }
-
-    public static function p(string $class = ''): Element
-    {
-        return self::el('p', self::classAttr($class));
-    }
-
-    public static function h(int $level, string $class = ''): Element
-    {
-        $level = max(1, min(6, $level));
-
-        return self::el('h' . $level, self::classAttr($class));
-    }
-
-    public static function ul(string $class = ''): Element
-    {
-        return self::el('ul', self::classAttr($class));
-    }
-
-    public static function li(string $class = ''): Element
-    {
-        return self::el('li', self::classAttr($class));
-    }
-
-    public static function a(string $href, string $text = '', string $class = ''): Element
-    {
-        $el = self::el('a', ['href' => $href] + self::classAttr($class));
-
-        return $text === '' ? $el : $el->append($text);
-    }
-
-    public static function img(string $src, string $alt = '', string $class = ''): Element
-    {
-        $attrs = ['src' => $src]
-            + ($alt !== '' ? ['alt' => $alt] : [])
-            + self::classAttr($class);
-
-        return self::el('img', $attrs);
-    }
-
-    public static function thead(string $class = ''): Element
-    {
-        return self::el('thead', self::classAttr(self::mergeClass('ui-thead', $class)));
-    }
-
-    public static function tbody(string $class = ''): Element
-    {
-        return self::el('tbody', self::classAttr(self::mergeClass('ui-tbody', $class)));
-    }
-
-    public static function tr(string $class = ''): Element
-    {
-        return self::el('tr', self::classAttr(self::mergeClass('ui-tr', $class)));
-    }
-
-    public static function td(Node|string $content = '', string $class = ''): Element
-    {
-        return self::withContent(self::el('td', self::classAttr(self::mergeClass('ui-td', $class))), $content);
-    }
-
-    public static function th(Node|string $content = '', string $class = ''): Element
-    {
-        return self::withContent(self::el('th', self::classAttr(self::mergeClass('ui-th', $class))), $content);
-    }
-
-    // ---- контролы ---------------------------------------------------------
 
     /**
      * @param array<string, string> $attrs
@@ -138,14 +93,10 @@ final class Builder
             + $attrs;
         $attrs['class'] = self::mergeClass('ui-input', (string) ($attrs['class'] ?? ''));
 
-        return self::el('input', $attrs);
-    }
+        // hidden — техническое поле, обёртка ему не нужна
+        $wrapper = strtolower($type) === 'hidden' ? null : self::fieldWrapper($type);
 
-    public static function button(string $text = '', string $type = 'submit', string $class = ''): Element
-    {
-        $el = self::el('button', ['type' => $type] + self::classAttr(self::mergeClass('ui-btn', $class)));
-
-        return $text === '' ? $el : $el->append($text);
+        return self::branch('input', $wrapper, $attrs);
     }
 
     public static function select(string $name = '', string $class = ''): Element
@@ -153,24 +104,7 @@ final class Builder
         $attrs = ($name !== '' ? ['name' => $name] : [])
             + self::classAttr(self::mergeClass('ui-select', $class));
 
-        return self::el('select', $attrs);
-    }
-
-    public static function option(string $value, string $text = '', bool $selected = false): Element
-    {
-        $attrs = ['value' => $value] + ($selected ? ['selected' => 'selected'] : []);
-        $el = self::el('option', $attrs);
-
-        return $text === '' ? $el : $el->append($text);
-    }
-
-    public static function label(string $text = '', string $for = '', string $class = ''): Element
-    {
-        $attrs = ($for !== '' ? ['for' => $for] : [])
-            + self::classAttr(self::mergeClass('ui-label', $class));
-        $el = self::el('label', $attrs);
-
-        return $text === '' ? $el : $el->append($text);
+        return self::branch('select', self::fieldWrapper('select'), $attrs);
     }
 
     public static function textarea(string $name = '', string $value = '', int $rows = 3, string $class = ''): Element
@@ -178,22 +112,130 @@ final class Builder
         $attrs = ['rows' => (string) $rows]
             + ($name !== '' ? ['name' => $name] : [])
             + self::classAttr(self::mergeClass('ui-textarea', $class));
-        $el = self::el('textarea', $attrs);
 
-        return $value === '' ? $el : $el->append($value);
+        return self::branch('textarea', self::fieldWrapper('textarea'), $attrs, ...($value === '' ? [] : [$value]));
+    }
+
+    public static function label(string $text = '', string $for = '', string $class = ''): Element
+    {
+        $attrs = ($for !== '' ? ['for' => $for] : [])
+            + self::classAttr(self::mergeClass('ui-label', $class));
+
+        return self::branch('label', self::fieldWrapper('label'), $attrs, ...($text === '' ? [] : [$text]));
+    }
+
+    public static function option(string $value, string $text = '', bool $selected = false): Element
+    {
+        $attrs = ['value' => $value] + ($selected ? ['selected' => 'selected'] : []);
+
+        // option обязан быть прямым ребёнком select — без обёртки
+        return self::branch('option', null, $attrs, ...($text === '' ? [] : [$text]));
+    }
+
+    // ---- структурные теги (без обёртки) ----------------------------------
+
+    public static function div(string $class = ''): Element
+    {
+        return self::branch('div', null, self::classAttr($class));
+    }
+
+    public static function span(string $class = ''): Element
+    {
+        return self::branch('span', null, self::classAttr($class));
+    }
+
+    public static function p(string $class = ''): Element
+    {
+        return self::branch('p', null, self::classAttr($class));
+    }
+
+    /**
+     * Простой элемент для текста: принимает строки и вложенные Node.
+     */
+    public static function plain(Node|string ...$inside): Element
+    {
+        return self::branch('div', null, ['class' => 'ui-plain'], ...$inside);
+    }
+
+    public static function h(int $level, string $class = ''): Element
+    {
+        $level = max(1, min(6, $level));
+
+        return self::branch('h' . $level, null, self::classAttr($class));
+    }
+
+    public static function ul(string $class = ''): Element
+    {
+        return self::branch('ul', null, self::classAttr($class));
+    }
+
+    public static function li(string $class = ''): Element
+    {
+        return self::branch('li', null, self::classAttr($class));
+    }
+
+    public static function a(string $href, string $text = '', string $class = ''): Element
+    {
+        $attrs = ['href' => $href] + self::classAttr($class);
+
+        return self::branch('a', null, $attrs, ...($text === '' ? [] : [$text]));
+    }
+
+    public static function img(string $src, string $alt = '', string $class = ''): Element
+    {
+        $attrs = ['src' => $src]
+            + ($alt !== '' ? ['alt' => $alt] : [])
+            + self::classAttr($class);
+
+        return self::branch('img', null, $attrs);
+    }
+
+    public static function thead(string $class = ''): Element
+    {
+        return self::branch('thead', null, self::classAttr(self::mergeClass('ui-thead', $class)));
+    }
+
+    public static function tbody(string $class = ''): Element
+    {
+        return self::branch('tbody', null, self::classAttr(self::mergeClass('ui-tbody', $class)));
+    }
+
+    public static function tr(string $class = ''): Element
+    {
+        return self::branch('tr', null, self::classAttr(self::mergeClass('ui-tr', $class)));
+    }
+
+    public static function td(Node|string $content = '', string $class = ''): Element
+    {
+        return self::branch(
+            'td',
+            null,
+            self::classAttr(self::mergeClass('ui-td', $class)),
+            ...($content === '' ? [] : [$content]),
+        );
+    }
+
+    public static function th(Node|string $content = '', string $class = ''): Element
+    {
+        return self::branch(
+            'th',
+            null,
+            self::classAttr(self::mergeClass('ui-th', $class)),
+            ...($content === '' ? [] : [$content]),
+        );
     }
 
     // ---- внутреннее -------------------------------------------------------
 
     /**
-     * Единый путь для всех структур: элемент + вшитая обёртка + уже готовые дети.
+     * Единый путь для всех фабрик: элемент + опциональная вшитая обёртка + дети.
      *
      * @param array<string, string> $attrs
      */
     private static function branch(
         string $tag,
         ?string $wrapperClass,
-        array $attrs = [],
+        array $attrs,
         Node|string ...$inside,
     ): Element {
         $el = self::el($tag, $attrs);
@@ -203,6 +245,17 @@ final class Builder
         }
 
         return $inside === [] ? $el : $el->append(...$inside);
+    }
+
+    /**
+     * Обёртка поля: ui-field + тип элемента (ui-field-text, ui-field-submit).
+     */
+    private static function fieldWrapper(string $suffix): string
+    {
+        $suffix = strtolower((string) preg_replace('/[^a-z0-9_-]+/i', '-', $suffix));
+        $suffix = trim($suffix, '-');
+
+        return $suffix === '' ? 'ui-field' : 'ui-field ui-field-' . $suffix;
     }
 
     /**
@@ -216,10 +269,5 @@ final class Builder
     private static function mergeClass(string $default, string $class): string
     {
         return trim($default . ($class === '' ? '' : ' ' . $class));
-    }
-
-    private static function withContent(Element $el, Node|string $content): Element
-    {
-        return $content === '' ? $el : $el->append($content);
     }
 }

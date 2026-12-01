@@ -45,10 +45,6 @@ final class blocksglobal_policy implements RegionInterface
         $form->attrs()->add('method', 'POST');
         $form->attrs()->add('action', '/' . $lang . '/policy/accept');
         $form->attrs()->classAdd('cookie-accept-form');
-        $csrf = $context->service('csrf');
-        if ($csrf instanceof \Damoony\Core\Security\Csrf) {
-            $form->append(Builder::input('hidden', '_csrf', $csrf->token()));
-        }
         $accept = Builder::button('', 'submit', 'btn-accept');
         $accept->content($context->lang('block.policy.accept'));
         $form->append($accept);

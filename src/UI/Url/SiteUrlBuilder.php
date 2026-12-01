@@ -6,7 +6,7 @@ namespace Damoony\UI\Url;
 
 use Damoony\Core\App\RequestContext;
 
-final class SiteUrlBuilder implements UrlBuilderInterface
+final class SiteUrlBuilder
 {
     public function __construct(private readonly RequestContext $ctx)
     {

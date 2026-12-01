@@ -27,21 +27,18 @@ class Element implements Node
 
     private readonly Attrs $attrs;
 
-    private readonly bool $selfClosing;
-
     /** Обёртка-шелл: только тег и атрибуты, без детей. */
     private bool $shell = false;
 
     /**
-     * @param array<string, string>|bool $attrs массив атрибутов или legacy-флаг selfClosing
+     * @param array<string, string> $attrs
      */
     public function __construct(
         private readonly string $tag,
-        array|bool $attrs = [],
+        array $attrs = [],
         ?Element $wrapper = null,
     ) {
-        $this->selfClosing = is_bool($attrs) && $attrs;
-        $this->attrs = new Attrs(is_array($attrs) ? $attrs : []);
+        $this->attrs = new Attrs($attrs);
 
         if ($wrapper !== null) {
             $this->wrapWith($wrapper);
@@ -83,7 +80,7 @@ class Element implements Node
 
     public function isVoid(): bool
     {
-        return $this->selfClosing || in_array($this->tag, self::VOID, true);
+        return in_array($this->tag, self::VOID, true);
     }
 
     /** @return list<Node|string> */
@@ -168,7 +165,7 @@ class Element implements Node
     public static function fromArray(array $data): self
     {
         $tag = (string) ($data['tag'] ?? 'div');
-        $el = new self($tag, (bool) ($data['selfClosing'] ?? false));
+        $el = new self($tag);
 
         if (!empty($data['class'])) {
             $el->attrs()->classAdd((string) $data['class']);
@@ -198,39 +195,6 @@ class Element implements Node
         }
 
         return $el;
-    }
-
-    /** @return list<Slot> */
-    public function findSlots(): array
-    {
-        $slots = [];
-        foreach ($this->children as $child) {
-            if ($child instanceof Slot) {
-                $slots[] = $child;
-            } elseif ($child instanceof Element) {
-                $slots = array_merge($slots, $child->findSlots());
-            }
-        }
-
-        return $slots;
-    }
-
-    public function replaceChild(Node $old, Node $new): self
-    {
-        foreach ($this->children as $index => $child) {
-            if ($child === $old) {
-                if ($child instanceof Element) {
-                    $child->parent = null;
-                }
-                if ($new instanceof Element) {
-                    $new->parent = $this;
-                }
-                $this->children[$index] = $new;
-                break;
-            }
-        }
-
-        return $this;
     }
 
     private function assertContainer(): void

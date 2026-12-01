@@ -147,6 +147,33 @@ $form->append(Builder::input('hidden', 'id', '1'));      // в <form>
 `Builder::table()` — `<div class="ui-table"><table>…</table></div>`.
 Голый тег без обёртки — `Builder::el('form')` / `Builder::el('table')`.
 
+Обёртки по умолчанию:
+
+| Компонент | Обёртка |
+|---|---|
+| `form` | `div.ui-form` |
+| `table` | `div.ui-table` |
+| `input` (кроме `hidden`) | `div.ui-field.ui-field-<type>` — `text`, `email`, `password` |
+| `button` | `div.ui-field.ui-field-<type>` — `submit`, `button`, `reset` |
+| `select`, `textarea`, `label` | `div.ui-field.ui-field-select` / `ui-field-textarea` / `ui-field-label` |
+| `input[type=hidden]`, `option` | **нет** — технические узлы |
+| `thead/tbody/tr/td/th`, `ul/li`, `div/span/p/h`, `a/img` | **нет** — структурные |
+
+Суффикс обёртки — тип элемента: `ui-field-text`, `ui-field-email`,
+`ui-field-submit`, `ui-field-select`. Так можно точечно стилизовать тип поля.
+
+Обёртка настраивается через `wrapper()->attrs()`; заменить её — `wrapWith()`,
+но только пустым шеллом (`<div>` + attrs).
+
+### CSRF
+
+`Builder::form()` автоматически добавляет hidden-поле `_csrf`, если в запросе
+доступен CSRF-сервис (`PageHandler` включает его на время рендера). Вручную
+писать `$csrf = ...; $form->append(...)` не нужно.
+
+В админке свой cookie-CSRF (`ADMIN_CSRF`), поэтому `AdminPage` отключает
+авто-подстановку и добавляет своё поле.
+
 ### Дерево снизу вверх
 
 ```php

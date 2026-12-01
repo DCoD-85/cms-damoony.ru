@@ -53,13 +53,18 @@
 
 .ui-label {
     display: block;
-    margin-bottom: 4px;
     font-weight: 500;
     line-height: var(--ui-line);
     color: var(--text, #1f2933);
 }
 
-.ui-form { max-width: 480px; }
+.ui-plain {
+    display: block;
+	padding : 10px;
+}
+
+.ui-form { }
+.ui-field { display: block; }
 .ui-form > form,
 .ui-form-wrapper form {
     display: flex;
@@ -119,4 +124,53 @@
 .ui-th .ui-select {
     margin: 0;
     vertical-align: middle;
+}
+
+/* Форма-таблица: label слева, контрол справа */
+.ui-form-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+.ui-form-table th {
+    width: 38%;
+    padding: 0 14px 0 0;
+    text-align: left;
+    vertical-align: middle;
+    font-weight: 600;
+}
+.ui-form-table td {
+    padding: 0;
+    vertical-align: middle;
+}
+.ui-form-table .ui-field { margin: 0; }
+.ui-form-table .ui-field-label { padding : 10px ; }
+
+.ui-form-table .ui-btn { width: 100%; }
+
+@media (max-width: 600px) {
+    .ui-form-table,
+    .ui-form-table tbody,
+    .ui-form-table tr,
+    .ui-form-table th,
+    .ui-form-table td {
+        display: block;
+        width: 100%;
+    }
+    .ui-form-table { border-spacing: 0; }
+    .ui-form-table tr { margin: 0 0 12px; }
+    .ui-form-table th { padding: 0 0 4px; }
+}
+
+/* Ячейки формы-таблицы не наследуют стили таблиц данных */
+.ui-form-table .ui-th,
+.ui-form-table .ui-td {
+    padding: 0;
+    border-bottom: 0;
+}
+.ui-form-table .ui-th {
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: inherit;
+    color: inherit;
 }
