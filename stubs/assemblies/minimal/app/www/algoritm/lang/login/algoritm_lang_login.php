@@ -16,11 +16,20 @@ final class algoritm_lang_login extends Page
         }
 
         $login = '';
+        $remember = false;
         if ($this->isPost()) {
             $login = (string) $this->context->request->post('login');
             $password = (string) $this->context->request->post('password');
-            
+            $remember = $this->context->request->post('remember') === '1';
+
             if ($auth instanceof \Damoony\Data\Auth\AuthInterface && $auth->login($login, $password)) {
+                if ($remember) {
+                    $session = $this->context->service('session');
+                    if ($session instanceof \Damoony\Core\Session\NativeSession) {
+                        $session->remember(30 * 24 * 60 * 60);
+                    }
+                }
+
                 $profileUrl = '/' . $this->context->domain->language . '/profile/';
                 if ($this->isAjax()) {
                     $m = new \Damoony\UI\Response\MinStruct();
@@ -51,6 +60,16 @@ final class algoritm_lang_login extends Page
         $passInput = Builder::password('password');
         $passInput->attrs()->add('placeholder', $this->context->lang('auth.password'));
         $form->append($passInput);
+
+        $rememberInput = Builder::checkbox('remember', '1', $remember);
+        $rememberInput->attrs()->add('id', 'remember');
+        $form->append(
+            Builder::div('auth-remember')->append(
+                $rememberInput,
+                Builder::label($this->context->lang('auth.remember'), 'remember', 'auth-remember__label'),
+            ),
+        );
+
         $form->append(Builder::button($this->context->lang('auth.submit')));
 
         $wrap = Builder::div('auth-box');

@@ -174,3 +174,11 @@
     font-size: inherit;
     color: inherit;
 }
+/* Remember me в формах авторизации */
+.auth-remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.auth-remember .ui-field { margin: 0; }
+.auth-remember .ui-label { margin: 0; }

@@ -27,6 +27,7 @@
     "site.auth.error_csrf": "Session expired, reload the page",
     "site.auth.login": "Login",
     "site.auth.password": "Password",
+    "site.auth.remember": "Remember me",
     "site.auth.password2": "Repeat password",
     "site.auth.register_error_email": "Invalid e-mail",
     "site.auth.register_error_exists": "Login is already taken",

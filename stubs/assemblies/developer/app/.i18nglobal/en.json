@@ -28,6 +28,7 @@
     "site.auth.title": "Login",
     "site.auth.login": "Login",
     "site.auth.password": "Password",
+    "site.auth.remember": "Remember me",
     "site.auth.submit": "Sign in",
     "site.auth.error": "Invalid login or password",
     "site.profile.title": "Profile",

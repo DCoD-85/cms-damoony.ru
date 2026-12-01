@@ -15,6 +15,7 @@
     "site.auth.error_csrf": "Сессия устарела, обновите страницу",
     "site.auth.login": "Логин",
     "site.auth.password": "Пароль",
+    "site.auth.remember": "Запомнить меня",
     "site.auth.password2": "Повтор пароля",
     "site.auth.register_error_email": "Некорректный e-mail",
     "site.auth.register_error_exists": "Такой логин уже занят",

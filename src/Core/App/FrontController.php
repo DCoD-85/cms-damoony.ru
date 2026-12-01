@@ -250,6 +250,7 @@ final class FrontController
             'csrf' => $csrf,
             'i18n' => $translator,
             'session_id' => $sessionId,
+            'session' => $session,
             'url' => $urlBuilder,
             'routing' => $requestContext,
             'flash' => $flash,

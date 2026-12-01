@@ -77,6 +77,43 @@ final class NativeSession implements SessionInterface
         }
     }
 
+    /**
+     * Продлевает cookie сессии (remember me) и время жизни server-side сессии.
+     */
+    public function remember(int $seconds): void
+    {
+        if (!$this->isStarted()) {
+            $this->start();
+        }
+        if (headers_sent()) {
+            return;
+        }
+
+        $seconds = max(1, $seconds);
+        $current = (int) ini_get('session.gc_maxlifetime');
+        @ini_set('session.gc_maxlifetime', (string) max($seconds, $current));
+
+        $params = session_get_cookie_params();
+        $cookie = [
+            'expires' => time() + $seconds,
+            'path' => $params['path'],
+            'secure' => (bool) $params['secure'],
+            'httponly' => (bool) $params['httponly'],
+            'samesite' => $params['samesite'],
+        ];
+        if ($params['domain'] !== '') {
+            $cookie['domain'] = $params['domain'];
+        }
+
+        $name = session_name();
+        $id = session_id();
+        if ($name === false || $id === false || $id === '') {
+            return;
+        }
+
+        setcookie($name, $id, $cookie);
+    }
+
     public function destroy(): void
     {
         if (!$this->isStarted()) {
