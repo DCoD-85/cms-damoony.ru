@@ -12,7 +12,7 @@ final class BranchTest extends TestCase
     public function testFormBranchesWrapperElementAndInside(): void
     {
         $form = Builder::form(['action' => '/save/', 'method' => 'post']);
-        $form->append(Builder::input('email', 'email'));
+        $form->append(Builder::email('email'));
 
         self::assertSame('form', $form->tag());
         self::assertSame('div', $form->wrapper()?->tag());
@@ -77,10 +77,10 @@ final class BranchTest extends TestCase
 
     public function testHiddenHasNoWrapper(): void
     {
-        $hidden = Builder::input('hidden', 'csrf');
+        $hidden = Builder::hidden('csrf');
 
         self::assertNull($hidden->wrapper());
-        self::assertSame('<input class="ui-input" type="hidden" name="csrf" />', $hidden->release());
+        self::assertSame('<input type="hidden" name="csrf" />', $hidden->release());
     }
 
     public function testSelectHasFieldWrapper(): void
@@ -130,7 +130,7 @@ final class BranchTest extends TestCase
 
     public function testTextLeafIsEscapedByDefault(): void
     {
-        self::assertSame('&lt;b&gt;', Builder::text('<b>')->release());
-        self::assertSame('<b>', Builder::text('<b>', true)->release());
+        self::assertSame('&lt;b&gt;', Builder::textNode('<b>')->release());
+        self::assertSame('<b>', Builder::textNode('<b>', true)->release());
     }
 }

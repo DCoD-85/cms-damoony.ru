@@ -58,8 +58,8 @@ final class algoritm_lang_2fa extends AdminPage
             $form = Builder::form();
             $form->attrs()->add('method', 'POST');
             $form->attrs()->add('action', '/' . $lang . '/2fa/');
-            $form->append(Builder::input('hidden', '_csrf', $csrf));
-            $form->append(Builder::input('hidden', 'op', 'disable'));
+            $form->append(Builder::hidden('_csrf', $csrf));
+            $form->append(Builder::hidden('op', 'disable'));
             $form->append(Builder::button('Выключить 2FA'));
             $wrap->append($form);
         } elseif ($state['secret'] === '') {
@@ -67,8 +67,8 @@ final class algoritm_lang_2fa extends AdminPage
             $form = Builder::form();
             $form->attrs()->add('method', 'POST');
             $form->attrs()->add('action', '/' . $lang . '/2fa/');
-            $form->append(Builder::input('hidden', '_csrf', $csrf));
-            $form->append(Builder::input('hidden', 'op', 'start'));
+            $form->append(Builder::hidden('_csrf', $csrf));
+            $form->append(Builder::hidden('op', 'start'));
             $form->append(Builder::button('Настроить 2FA'));
             $wrap->append($form);
         } else {
@@ -79,9 +79,9 @@ final class algoritm_lang_2fa extends AdminPage
             $form = Builder::form();
             $form->attrs()->add('method', 'POST');
             $form->attrs()->add('action', '/' . $lang . '/2fa/');
-            $form->append(Builder::input('hidden', '_csrf', $csrf));
-            $form->append(Builder::input('hidden', 'op', 'confirm'));
-            $form->append(Builder::input('text', 'code'));
+            $form->append(Builder::hidden('_csrf', $csrf));
+            $form->append(Builder::hidden('op', 'confirm'));
+            $form->append(Builder::text('code'));
             $form->append(Builder::button('Включить 2FA'));
             $wrap->append($form);
         }

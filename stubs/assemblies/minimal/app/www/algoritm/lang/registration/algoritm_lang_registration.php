@@ -96,7 +96,12 @@ final class algoritm_lang_registration extends Page
 
         foreach ($fields as [$name, $type, $labelKey, $value, $autocomplete]) {
             $id = 'reg-' . $name;
-            $input = Builder::input($type, $name, $value);
+            $input = match ($type) {
+                'text' => Builder::text($name, $value),
+                'email' => Builder::email($name, $value),
+                'password' => Builder::password($name, $value),
+                default => throw new \LogicException('Unsupported input type: ' . $type),
+            };
             $input->attrs()->add('id', $id);
             $input->attrs()->add('autocomplete', $autocomplete);
             $input->attrs()->add('required', 'required');

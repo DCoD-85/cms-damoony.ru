@@ -36,19 +36,27 @@ final class BuilderDocumentTest extends TestCase
         self::assertSame('<img src="/x.png" />', Builder::img('/x.png')->release());
     }
 
-    public function testInput(): void
+    public function testInputs(): void
     {
         self::assertSame(
             '<div class="ui-field ui-field-text"><input class="ui-input" type="text" name="q" value="hi" /></div>',
-            Builder::input('text', 'q', 'hi')->release(),
+            Builder::text('q', 'hi')->release(),
         );
         self::assertSame(
-            '<div class="ui-field ui-field-text"><input class="ui-input" type="text" /></div>',
-            Builder::input()->release(),
+            '<div class="ui-field ui-field-email"><input class="ui-input" type="email" name="email" /></div>',
+            Builder::email('email')->release(),
         );
         self::assertSame(
-            '<input class="ui-input" type="hidden" name="csrf" />',
-            Builder::input('hidden', 'csrf')->release(),
+            '<div class="ui-field ui-field-password"><input class="ui-input" type="password" name="password" /></div>',
+            Builder::password('password')->release(),
+        );
+        self::assertSame(
+            '<input type="hidden" name="csrf" />',
+            Builder::hidden('csrf')->release(),
+        );
+        self::assertSame(
+            '<div class="ui-field ui-field-checkbox"><input class="ui-checkbox" type="checkbox" name="agree" value="1" checked="checked" /></div>',
+            Builder::checkbox('agree', checked: true)->release(),
         );
     }
 

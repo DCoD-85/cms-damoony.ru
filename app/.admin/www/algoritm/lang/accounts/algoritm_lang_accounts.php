@@ -77,10 +77,10 @@ final class algoritm_lang_accounts extends AdminPage
             $reset->wrapper()->attrs()->classAdd('admin-reset');
             $reset->attrs()->add('method', 'POST');
             $reset->attrs()->add('action', '/' . $lang . '/accounts/');
-            $reset->append(Builder::input('hidden', '_csrf', $csrf));
-            $reset->append(Builder::input('hidden', 'op', 'reset'));
-            $reset->append(Builder::input('hidden', 'account_id', (string) $account['id']));
-            $reset->append(Builder::input('password', 'password'));
+            $reset->append(Builder::hidden('_csrf', $csrf));
+            $reset->append(Builder::hidden('op', 'reset'));
+            $reset->append(Builder::hidden('account_id', (string) $account['id']));
+            $reset->append(Builder::password('password'));
             $reset->append(Builder::button('Сбросить пароль'));
             $item->append($reset);
 
@@ -93,16 +93,16 @@ final class algoritm_lang_accounts extends AdminPage
         $form->wrapper()->attrs()->classAdd('admin-create');
         $form->attrs()->add('method', 'POST');
         $form->attrs()->add('action', '/' . $lang . '/accounts/');
-        $form->append(Builder::input('hidden', '_csrf', $csrf));
-        $form->append(Builder::input('hidden', 'op', 'create'));
-        $form->append(Builder::input('text', 'login'));
-        $form->append(Builder::input('password', 'password'));
+        $form->append(Builder::hidden('_csrf', $csrf));
+        $form->append(Builder::hidden('op', 'create'));
+        $form->append(Builder::text('login'));
+        $form->append(Builder::password('password'));
 
         $role = Builder::select('role');
         $role->append(Builder::option('superadmin', 'superadmin'));
         $role->append(Builder::option('domainadmin', 'domainadmin'));
         $form->append($role);
-        $form->append(Builder::input('text', 'scope'));
+        $form->append(Builder::text('scope'));
         $form->append(Builder::button('Создать'));
         $wrap->append($form);
 

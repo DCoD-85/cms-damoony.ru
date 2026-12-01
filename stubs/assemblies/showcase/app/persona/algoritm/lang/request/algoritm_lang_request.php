@@ -70,11 +70,11 @@ final class algoritm_lang_request extends Page
 
         $form = Builder::form();
         $form->attrs()->add('method', 'POST');
-        $form->append(Builder::input('text', 'name'));
-        $form->append(Builder::input('email', 'email'));
-        $form->append(Builder::input('text', 'comment'));
+        $form->append(Builder::text('name'));
+        $form->append(Builder::email('email'));
+        $form->append(Builder::text('comment'));
         foreach (['developer', 'fmanager', 'simpleworlds'] as $project) {
-            $form->append(Builder::input('checkbox', 'projects[]', $project));
+            $form->append(Builder::checkbox('projects[]', $project));
         }
         $form->append(Builder::button($this->context->lang('persona.request_submit')));
         $wrap->append($form);

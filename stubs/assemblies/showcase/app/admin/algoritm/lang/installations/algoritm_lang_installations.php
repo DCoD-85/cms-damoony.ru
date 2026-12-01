@@ -67,7 +67,7 @@ final class algoritm_lang_installations extends Page
             $form = Builder::form();
             $form->wrapper()->attrs()->classAdd('admin-action');
             $form->attrs()->add('method', 'POST');
-            $form->append(Builder::input('hidden', 'installation_id', (string) $installation['id']));
+            $form->append(Builder::hidden('installation_id', (string) $installation['id']));
             $form->append(Builder::button($this->context->lang('admin.approve')));
             $item->append($form);
             $list->append($item);

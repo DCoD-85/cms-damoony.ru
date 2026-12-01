@@ -22,7 +22,7 @@ final class PageHookTest extends TestCase
 
             protected function content(): Node
             {
-                return Builder::div()->append(Builder::input('email', 'email'));
+                return Builder::div()->append(Builder::email('email'));
             }
 
             protected function beforeRender(Node $node): void

@@ -71,7 +71,7 @@ final class algoritm_lang_admin extends Page
             $form = Builder::form();
             $form->wrapper()->attrs()->classAdd('persona-approve-form');
             $form->attrs()->add('method', 'POST');
-            $form->append(Builder::input('hidden', 'request_id', (string) $request['id']));
+            $form->append(Builder::hidden('request_id', (string) $request['id']));
             $form->append(Builder::button($this->context->lang('persona.approve')));
             $item->append($form);
             $list->append($item);

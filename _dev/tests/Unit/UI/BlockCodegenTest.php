@@ -45,7 +45,7 @@ final class BlockCodegenTest extends TestCase
         ], '$parent', '$ctx');
 
         self::assertStringContainsString("Builder::form(['action' => '/send', 'method' => 'POST'])", $code);
-        self::assertStringContainsString("Builder::input('email', 'email', '')", $code);
+        self::assertStringContainsString("Builder::email('email', '')", $code);
         self::assertStringContainsString("->attrs()->add('required', 'required')", $code);
         self::assertStringContainsString("Builder::option('a')", $code);
         self::assertStringNotContainsString('_csrf', $code);

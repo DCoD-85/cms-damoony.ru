@@ -15,7 +15,7 @@ final class ElementQueryTest extends TestCase
         $root = Builder::div('root')->append(
             Builder::el('section')->append(
                 Builder::p('lead')->content('Text'),
-                Builder::input('email', 'email'),
+                Builder::email('email'),
             ),
         );
 

@@ -145,12 +145,12 @@ final class algoritm_lang_domain extends AdminPage
             $form->wrapper()->attrs()->classAdd('domain-block-toggle');
             $form->attrs()->add('method', 'POST');
             $form->attrs()->add('action', '/' . $lang . '/domain/?tab=blocks');
-            $form->append(Builder::input('hidden', '_csrf', $csrf));
-            $form->append(Builder::input('hidden', 'project', $project->key));
-            $form->append(Builder::input('hidden', 'alias', $alias));
-            $form->append(Builder::input('hidden', 'scope', $block['scope']));
-            $form->append(Builder::input('hidden', 'name', $block['name']));
-            $form->append(Builder::input('hidden', 'enabled', $block['enabled'] ? '0' : '1'));
+            $form->append(Builder::hidden('_csrf', $csrf));
+            $form->append(Builder::hidden('project', $project->key));
+            $form->append(Builder::hidden('alias', $alias));
+            $form->append(Builder::hidden('scope', $block['scope']));
+            $form->append(Builder::hidden('name', $block['name']));
+            $form->append(Builder::hidden('enabled', $block['enabled'] ? '0' : '1'));
             $switch = Builder::button('', 'submit', 'admin-switch' . ($block['enabled'] ? ' is-on' : ''));
             $switch->attrs()->add('aria-pressed', $block['enabled'] ? 'true' : 'false');
             $switch->append(Builder::span('admin-switch-slider'));
@@ -192,8 +192,8 @@ final class algoritm_lang_domain extends AdminPage
             $form->wrapper()->attrs()->classAdd('admin-toggle');
             $form->attrs()->add('method', 'POST');
             $form->attrs()->add('action', '/' . $lang . '/domain/?tab=aliases');
-            $form->append(Builder::input('hidden', '_csrf', $csrf));
-            $form->append(Builder::input('hidden', 'alias', $alias));
+            $form->append(Builder::hidden('_csrf', $csrf));
+            $form->append(Builder::hidden('alias', $alias));
 
             $switch = Builder::button('', 'submit', 'admin-switch' . ($active ? ' is-on' : ''));
             $switch->attrs()->add('title', $active ? 'Включён' : 'Выключен');

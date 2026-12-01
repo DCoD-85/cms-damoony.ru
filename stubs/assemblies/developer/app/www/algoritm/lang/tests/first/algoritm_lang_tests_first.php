@@ -38,8 +38,8 @@ final class algoritm_lang_tests_first extends Page
         
         $form = Builder::form();
         $form->attrs()->add('method', 'POST');
-        $form->append(Builder::input('text', 'title'));
-        $form->append(Builder::input('text', 'body'));
+        $form->append(Builder::text('title'));
+        $form->append(Builder::text('body'));
         $form->append(Builder::button($this->context->lang('tests.add_item')));
         $wrap->append($form);
 

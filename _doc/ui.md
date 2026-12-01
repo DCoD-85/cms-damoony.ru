@@ -134,13 +134,13 @@ Builder::ul('menu')->append(Builder::li()->content('Главная'));
 ```php
 $form = Builder::form(
     ['action' => '/save/', 'method' => 'post'],
-    Builder::input('email', 'email'),
+    Builder::email('email'),
     Builder::button('Сохранить'),
 );
 
 $form->attrs()->add('enctype', 'multipart/form-data');   // <form>
 $form->wrapper()->attrs()->classAdd('ui-card');          // <div class="ui-form ui-card">
-$form->append(Builder::input('hidden', 'id', '1'));      // в <form>
+$form->append(Builder::hidden('id', '1'));               // в <form>
 ```
 
 `Builder::form()` собирает `<div class="ui-form"><form>…</form></div>`;
@@ -153,14 +153,43 @@ $form->append(Builder::input('hidden', 'id', '1'));      // в <form>
 |---|---|
 | `form` | `div.ui-form` |
 | `table` | `div.ui-table` |
-| `input` (кроме `hidden`) | `div.ui-field.ui-field-<type>` — `text`, `email`, `password` |
+| `text`, `email`, `password` | `div.ui-field.ui-field-<type>` |
+| `checkbox` | `div.ui-field.ui-field-checkbox` |
 | `button` | `div.ui-field.ui-field-<type>` — `submit`, `button`, `reset` |
 | `select`, `textarea`, `label` | `div.ui-field.ui-field-select` / `ui-field-textarea` / `ui-field-label` |
-| `input[type=hidden]`, `option` | **нет** — технические узлы |
+| `hidden`, `option` | **нет** — технические узлы |
 | `thead/tbody/tr/td/th`, `ul/li`, `div/span/p/h`, `a/img` | **нет** — структурные |
 
 Суффикс обёртки — тип элемента: `ui-field-text`, `ui-field-email`,
 `ui-field-submit`, `ui-field-select`. Так можно точечно стилизовать тип поля.
+
+### Поля
+
+```php
+Builder::hidden('op', 'confirm');
+Builder::text('login', $login);
+Builder::email('email', $email);
+Builder::password('password');
+Builder::checkbox('agree', '1', checked: true);
+```
+
+Аргументы — явные, без массива параметров; лишние атрибуты — через `attrs()`:
+
+```php
+$email = Builder::email('email', $email);
+$email->attrs()->add('placeholder', 'you@example.com');
+$email->attrs()->add('required', 'required');
+```
+
+Редкий тип без своей фабрики — `el` с обёрткой:
+
+```php
+Builder::el(
+    'input',
+    ['type' => 'color', 'name' => 'color', 'class' => 'ui-input'],
+    Builder::el('div', ['class' => 'ui-field ui-field-color']),
+);
+```
 
 Обёртка настраивается через `wrapper()->attrs()`; заменить её — `wrapWith()`,
 но только пустым шеллом (`<div>` + attrs). Снять — `withoutWrapper()`,
@@ -200,99 +229,5 @@ protected function beforeRender(Node $node): void
 }
 ```
 
-### CSRF
 
-`Builder::form()` автоматически добавляет hidden-поле `_csrf`, если в запросе
-доступен CSRF-сервис (`PageHandler` включает его на время рендера). Вручную
-писать `$csrf = ...; $form->append(...)` не нужно.
-
-В админке свой cookie-CSRF (`ADMIN_CSRF`), поэтому `AdminPage` отключает
-авто-подстановку и добавляет своё поле.
-
-### Дерево снизу вверх
-
-```php
-$td = Builder::td('Аня');
-$tr = Builder::tr()->append($td);
-$table = Builder::table()->append($tr);
-```
-
-Таблица через `div` — такие же ветки, без отдельных режимов:
-
-```php
-$row = Builder::div('ui-row')->append(
-    Builder::div('ui-cell')->content('Аня'),
-);
-$table = Builder::div('ui-table')->append($row);
-```
-
-URL в `href`, `src`, `action`, `formaction`, `poster` санитайзятся в `Attrs`
-автоматически; сырой HTML — только `Builder::text($html, raw: true)`.
-
-### Codegen
-
-Генерация PHP-кода из JSON-блоков: `Damoony\UI\Codegen\BlockCodegen`
-(внутри — `BlockEmitter` / `FormFieldEmitter`). Генерируемый код использует
-только `Builder` и `Text`.
-
-## AJAX
-
-- страница может вернуть `Response::redirect(...)` — AJAX вернёт `form.redirect`;
-- блоки обновляются по `Page::ajaxBlocks()`;
-- `cliajax.js` перехватывает ссылки и POST-формы;
-- для отключения: `data-no-ajax` на форме/ссылке.
-
-## Филлер (локальный блок)
-
-Филлер — копия глобального блока на уровне алиаса:
-
-```bash
-php bin/cli.php filler:new --domain=example.ru --allias=www --block=left
-```
-
-Создаёт:
-
-```
-app/example.ru/www/.blockslocal/left/left.php
-app/example.ru/www/.blockslocal/left/left.rules.json
-app/example.ru/www/.blockslocal/left/left.editor.json
-```
-
-Локальный блок перекрывает глобальный; включается/выключается в `left.rules.json` / `filler:toggle`.
-
-## Провайдеры БД
-
-Схема таблиц проекта хранится в:
-
-```
-app/example.ru/.dbglobal/schema.json
-```
-
-Пример:
-
-```json
-{
-    "tables": {
-        "items": {
-            "columns": {
-                "id": { "type": "int", "primary": true, "auto_increment": true },
-                "title": { "type": "varchar", "length": 255 }
-            }
-        }
-    }
-}
-```
-
-SQL генерируется CLI; методы провайдера — через `dataprovider:add-method`.
-
-## Скины
-
-CSS/JS лежат в `www/media/{folder}/{alias}/skin/{name}/`:
-
-```
-skin/default/skin.json
-skin/default/css/main.css
-skin/default/js/main.js
-```
-
-Схема или страница подключает CSS/JS скина; сами файлы статические.
+Продолжение: [UI: runtime](ui-runtime.md) — CSRF, дерево, codegen, AJAX, филлер, провайдеры, скины.

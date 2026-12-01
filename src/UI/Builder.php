@@ -36,7 +36,7 @@ final class Builder
         return new Element($tag, $attrs, $wrapper);
     }
 
-    public static function text(string $value, bool $raw = false): Text
+    public static function textNode(string $value, bool $raw = false): Text
     {
         return new Text($value, $raw);
     }
@@ -78,25 +78,41 @@ final class Builder
         return self::branch('button', self::fieldWrapper($type), $attrs, ...($text === '' ? [] : [$text]));
     }
 
-    /**
-     * @param array<string, string> $attrs
-     */
-    public static function input(
-        string $type = 'text',
-        string $name = '',
-        string $value = '',
-        array $attrs = [],
+    public static function hidden(string $name, string $value = ''): Element
+    {
+        return self::el('input', [
+            'type' => 'hidden',
+            'name' => $name,
+            'value' => $value,
+        ]);
+    }
+
+    public static function text(string $name, string $value = '', string $class = ''): Element
+    {
+        return self::inputField('text', $name, $value, $class);
+    }
+
+    public static function email(string $name, string $value = '', string $class = ''): Element
+    {
+        return self::inputField('email', $name, $value, $class);
+    }
+
+    public static function password(string $name, string $value = '', string $class = ''): Element
+    {
+        return self::inputField('password', $name, $value, $class);
+    }
+
+    public static function checkbox(
+        string $name,
+        string $value = '1',
+        bool $checked = false,
+        string $class = '',
     ): Element {
-        $attrs = ['type' => $type]
-            + ($name !== '' ? ['name' => $name] : [])
-            + ($value !== '' ? ['value' => $value] : [])
-            + $attrs;
-        $attrs['class'] = self::mergeClass('ui-input', (string) ($attrs['class'] ?? ''));
+        $attrs = ['type' => 'checkbox', 'name' => $name, 'value' => $value]
+            + ($checked ? ['checked' => 'checked'] : [])
+            + self::classAttr(self::mergeClass('ui-checkbox', $class));
 
-        // hidden — техническое поле, обёртка ему не нужна
-        $wrapper = strtolower($type) === 'hidden' ? null : self::fieldWrapper($type);
-
-        return self::branch('input', $wrapper, $attrs);
+        return self::branch('input', self::fieldWrapper('checkbox'), $attrs);
     }
 
     public static function select(string $name = '', string $class = ''): Element
@@ -239,12 +255,23 @@ final class Builder
         Node|string ...$inside,
     ): Element {
         $el = self::el($tag, $attrs);
-
         if ($wrapperClass !== null) {
             $el->wrapWith(self::el('div', ['class' => $wrapperClass]));
         }
 
         return $inside === [] ? $el : $el->append(...$inside);
+    }
+
+    /**
+     * Общий путь для текстовых input: type + name + value + ui-input.
+     */
+    private static function inputField(string $type, string $name, string $value, string $class): Element
+    {
+        $attrs = ['type' => $type, 'name' => $name]
+            + ($value !== '' ? ['value' => $value] : [])
+            + self::classAttr(self::mergeClass('ui-input', $class));
+
+        return self::branch('input', self::fieldWrapper($type), $attrs);
     }
 
     /**

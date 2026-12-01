@@ -44,11 +44,11 @@ final class algoritm_lang_login extends Page
         $form = Builder::form();
         $form->attrs()->add('method', 'POST');
         
-        $loginInput = Builder::input('text', 'login', $login);
+        $loginInput = Builder::text('login', $login);
         $loginInput->attrs()->add('placeholder', $this->context->lang('auth.login'));
         $form->append($loginInput);
 
-        $passInput = Builder::input('password', 'password');
+        $passInput = Builder::password('password');
         $passInput->attrs()->add('placeholder', $this->context->lang('auth.password'));
         $form->append($passInput);
         $form->append(Builder::button($this->context->lang('auth.submit')));

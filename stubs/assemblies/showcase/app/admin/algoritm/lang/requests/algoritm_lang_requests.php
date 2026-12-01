@@ -77,7 +77,7 @@ final class algoritm_lang_requests extends Page
             $form = Builder::form();
             $form->wrapper()->attrs()->classAdd('admin-action');
             $form->attrs()->add('method', 'POST');
-            $form->append(Builder::input('hidden', 'request_id', (string) $request['id']));
+            $form->append(Builder::hidden('request_id', (string) $request['id']));
             $form->append(Builder::button($this->context->lang('admin.approve')));
             $item->append($form);
             $list->append($item);

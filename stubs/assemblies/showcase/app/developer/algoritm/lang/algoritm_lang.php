@@ -178,16 +178,16 @@ final class algoritm_lang extends Page
                 $download = Builder::form();
                 $download->wrapper()->attrs()->classAdd('developer-download-form');
                 $download->attrs()->add('method', 'POST');
-                $download->append(Builder::input('hidden', 'action', 'download'));
-                $download->append(Builder::input('hidden', 'installation_id', (string) $installation['id']));
+                $download->append(Builder::hidden('action', 'download'));
+                $download->append(Builder::hidden('installation_id', (string) $installation['id']));
                 $download->append(Builder::button($this->context->lang('developer.download_archive')));
                 $item->append($download);
 
                 $form = Builder::form();
                 $form->wrapper()->attrs()->classAdd('developer-reissue-form');
                 $form->attrs()->add('method', 'POST');
-                $form->append(Builder::input('hidden', 'action', 'reissue'));
-                $form->append(Builder::input('hidden', 'installation_id', (string) $installation['id']));
+                $form->append(Builder::hidden('action', 'reissue'));
+                $form->append(Builder::hidden('installation_id', (string) $installation['id']));
                 $form->append(Builder::button($this->context->lang('developer.reissue')));
                 $item->append($form);
                 $list->append($item);
@@ -199,18 +199,18 @@ final class algoritm_lang extends Page
 
         $form = Builder::form();
         $form->attrs()->add('method', 'POST');
-        $form->append(Builder::input('hidden', 'action', 'create'));
-        $form->append(Builder::input('text', 'domain'));
+        $form->append(Builder::hidden('action', 'create'));
+        $form->append(Builder::text('domain'));
         $select = Builder::select('assembly');
         $select->append(Builder::option('minimal', 'minimal'));
         $select->append(Builder::option('showcase', 'showcase'));
         $form->append($select);
 
         foreach (['www', 'persona', 'developer', 'news', 'api', 'docs'] as $alias) {
-            $form->append(Builder::input('checkbox', 'aliases[]', $alias));
+            $form->append(Builder::checkbox('aliases[]', $alias));
         }
         foreach (['ru', 'en'] as $langCode) {
-            $form->append(Builder::input('checkbox', 'langs[]', $langCode));
+            $form->append(Builder::checkbox('langs[]', $langCode));
         }
         $form->append(Builder::button($this->context->lang('developer.submit')));
         $wrap->append($form);

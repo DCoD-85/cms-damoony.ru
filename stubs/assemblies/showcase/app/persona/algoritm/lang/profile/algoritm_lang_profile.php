@@ -77,7 +77,7 @@ final class algoritm_lang_profile extends Page
                 $form = Builder::form();
                 $form->wrapper()->attrs()->classAdd('persona-access-form');
                 $form->attrs()->add('method', 'POST');
-                $hidden = Builder::input('hidden', 'project', $project);
+                $hidden = Builder::hidden('project', $project);
                 $form->append($hidden);
                 $form->append(Builder::button($this->context->lang('persona.request_access') . ': ' . $project));
                 $wrap->append($form);

@@ -103,7 +103,26 @@ final class FormFieldEmitter
         $placeholder = $block['placeholder'] ?? '';
         $required = $block['required'] ?? false;
 
-        $code = $pad . $var . ' = Builder::input(' . var_export($inputType, true) . ', ' . var_export($name, true) . ', ' . var_export($value, true) . ");\n";
+        $method = match ($inputType) {
+            'text' => 'text',
+            'email' => 'email',
+            'password' => 'password',
+            'hidden' => 'hidden',
+            'checkbox' => 'checkbox',
+            default => null,
+        };
+
+        if ($method === null) {
+            $wrapper = var_export('ui-field ui-field-' . $inputType, true);
+            $code = $pad . $var . ' = Builder::el(\'input\', ['
+                . "'type' => " . var_export($inputType, true) . ', '
+                . "'name' => " . var_export($name, true) . ', '
+                . "'value' => " . var_export($value, true) . ', '
+                . "'class' => 'ui-input'], Builder::el('div', ['class' => " . $wrapper . "]));\n";
+        } else {
+            $code = $pad . $var . ' = Builder::' . $method . '('
+                . var_export($name, true) . ', ' . var_export($value, true) . ");\n";
+        }
         if ($placeholder !== '') {
             $code .= $pad . $var . '->attrs()->add(\'placeholder\', ' . var_export($placeholder, true) . ");\n";
         }

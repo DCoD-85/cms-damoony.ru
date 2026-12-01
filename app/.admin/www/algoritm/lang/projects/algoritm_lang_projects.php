@@ -88,10 +88,10 @@ final class algoritm_lang_projects extends AdminPage
         $form->wrapper()->attrs()->classAdd('admin-toggle');
         $form->attrs()->add('method', 'POST');
         $form->attrs()->add('action', '/' . $lang . '/projects/');
-        $form->append(Builder::input('hidden', '_csrf', $csrf));
-        $form->append(Builder::input('hidden', 'op', $action));
-        $form->append(Builder::input('hidden', 'project', $project));
-        $form->append(Builder::input('hidden', 'target', $target));
+        $form->append(Builder::hidden('_csrf', $csrf));
+        $form->append(Builder::hidden('op', $action));
+        $form->append(Builder::hidden('project', $project));
+        $form->append(Builder::hidden('target', $target));
 
         $switch = Builder::button('', 'submit', 'admin-switch' . ($active ? ' is-on' : ''));
         $switch->attrs()->add('title', $active ? 'Включено' : 'Выключено');

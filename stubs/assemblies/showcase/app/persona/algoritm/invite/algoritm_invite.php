@@ -57,8 +57,8 @@ final class algoritm_invite extends Page
 
         $form = Builder::form();
         $form->attrs()->add('method', 'POST');
-        $form->append(Builder::input('password', 'password'));
-        $form->append(Builder::input('password', 'password2'));
+        $form->append(Builder::password('password'));
+        $form->append(Builder::password('password2'));
         $form->append(Builder::button($this->context->lang('persona.invite_submit')));
         $wrap->append($form);
 

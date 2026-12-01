@@ -102,9 +102,9 @@ final class algoritm_lang extends Page
                 $form = Builder::form();
                 $form->attrs()->add('method', 'POST');
                 $form->attrs()->add('action', '/' . $lang . '/');
-                $form->append(Builder::input('hidden', '_csrf', $csrf));
-                $form->append(Builder::input('hidden', 'op', '2fa'));
-                $form->append(Builder::input('text', 'code'));
+                $form->append(Builder::hidden('_csrf', $csrf));
+                $form->append(Builder::hidden('op', '2fa'));
+                $form->append(Builder::text('code'));
                 $form->append(Builder::button('Подтвердить'));
                 $wrap->append($form);
 
@@ -119,9 +119,9 @@ final class algoritm_lang extends Page
             $form = Builder::form();
             $form->attrs()->add('method', 'POST');
             $form->attrs()->add('action', '/' . $lang . '/');
-            $form->append(Builder::input('hidden', '_csrf', $csrf));
-            $form->append(Builder::input('text', 'login'));
-            $form->append(Builder::input('password', 'password'));
+            $form->append(Builder::hidden('_csrf', $csrf));
+            $form->append(Builder::text('login'));
+            $form->append(Builder::password('password'));
             $form->append(Builder::button('Войти'));
             $wrap->append($form);
 

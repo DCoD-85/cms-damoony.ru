@@ -47,8 +47,8 @@ final class algoritm_lang extends Page
         $form = Builder::form();
         $form->attrs()->add('method', 'POST');
         $form->attrs()->add('action', '/' . $lang . '/login/');
-        $form->append(Builder::input('email', 'email'));
-        $form->append(Builder::input('password', 'password'));
+        $form->append(Builder::email('email'));
+        $form->append(Builder::password('password'));
         $form->append(Builder::button($this->context->lang('persona.login')));
 
         $wrap->append($form);

@@ -114,11 +114,11 @@ final class ContentPageView
                 $form->wrapper()->attrs()->classAdd('content-form');
                 $form->attrs()->add('method', 'POST');
                 $form->attrs()->add('action', '/' . $lang . '/content/');
-                $form->append(Builder::input('hidden', '_csrf', $csrf));
-                $form->append(Builder::input('hidden', 'project', $project->key));
-                $form->append(Builder::input('hidden', 'alias', $alias));
-                $form->append(Builder::input('hidden', 'path', $path));
-                $form->append(Builder::input('hidden', 'mode', $sourceMode ? 'source' : 'json'));
+                $form->append(Builder::hidden('_csrf', $csrf));
+                $form->append(Builder::hidden('project', $project->key));
+                $form->append(Builder::hidden('alias', $alias));
+                $form->append(Builder::hidden('path', $path));
+                $form->append(Builder::hidden('mode', $sourceMode ? 'source' : 'json'));
 
                 $textarea = Builder::el('textarea');
                 $textarea->attrs()->add('id', 'content-editor');
@@ -155,14 +155,14 @@ final class ContentPageView
                         $del->attrs()->add('method', 'POST');
                         $del->attrs()->add('action', '/' . $lang . '/content/?project=' . urlencode($project->key) . '&alias=' . urlencode($alias) . '&path=' . urlencode($path));
                         $del->attrs()->add('data-no-ajax', '1');
-                        $del->append(Builder::input('hidden', '_csrf', $csrf));
-                        $del->append(Builder::input('hidden', 'op', 'delete'));
-                        $del->append(Builder::input('hidden', 'project', $project->key));
-                        $del->append(Builder::input('hidden', 'alias', $alias));
-                        $del->append(Builder::input('hidden', 'path', $path));
-                        $del->append(Builder::input('hidden', 'target', $item['target']));
-                        $del->append(Builder::input('hidden', 'category', $item['category']));
-                        $del->append(Builder::input('hidden', 'name', $item['name']));
+                        $del->append(Builder::hidden('_csrf', $csrf));
+                        $del->append(Builder::hidden('op', 'delete'));
+                        $del->append(Builder::hidden('project', $project->key));
+                        $del->append(Builder::hidden('alias', $alias));
+                        $del->append(Builder::hidden('path', $path));
+                        $del->append(Builder::hidden('target', $item['target']));
+                        $del->append(Builder::hidden('category', $item['category']));
+                        $del->append(Builder::hidden('name', $item['name']));
                         $deleteButton = Builder::button('', 'submit', 'ui-btn');
                         $deleteButton->attrs()->add('onclick', "return confirm('Удалить файл?')");
                         $deleteButton->content('Удалить');
@@ -179,11 +179,11 @@ final class ContentPageView
                 $upload->attrs()->add('action', '/' . $lang . '/content/?project=' . urlencode($project->key) . '&alias=' . urlencode($alias) . '&path=' . urlencode($path));
                 $upload->attrs()->add('enctype', 'multipart/form-data');
                 $upload->attrs()->add('data-no-ajax', '1');
-                $upload->append(Builder::input('hidden', '_csrf', $csrf));
-                $upload->append(Builder::input('hidden', 'op', 'upload'));
-                $upload->append(Builder::input('hidden', 'project', $project->key));
-                $upload->append(Builder::input('hidden', 'alias', $alias));
-                $upload->append(Builder::input('hidden', 'path', $path));
+                $upload->append(Builder::hidden('_csrf', $csrf));
+                $upload->append(Builder::hidden('op', 'upload'));
+                $upload->append(Builder::hidden('project', $project->key));
+                $upload->append(Builder::hidden('alias', $alias));
+                $upload->append(Builder::hidden('path', $path));
 
                 $targetSelect = Builder::select('target');
                 $targetSelect->append(Builder::option('content', 'Контент'));
@@ -196,7 +196,7 @@ final class ContentPageView
                 }
                 $upload->append($targetSelect);
                 $upload->append(Builder::el('input', ['type' => 'file', 'name' => 'media']));
-                $upload->append(Builder::input('text', 'alt'));
+                $upload->append(Builder::text('alt'));
                 $upload->append(Builder::button('Загрузить'));
                 $mediaBox->append($upload);
                 $main->append($mediaBox);
