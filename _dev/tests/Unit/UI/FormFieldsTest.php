@@ -101,6 +101,19 @@ final class FormFieldsTest extends TestCase
         );
     }
 
+    public function testCheckboxTextAcceptsNode(): void
+    {
+        $text = Builder::span()->append(
+            'Текст ',
+            Builder::a('/wda', 'wda'),
+        );
+        $wrapper = Builder::checkbox('agree', '1', false, text: $text);
+
+        $html = $wrapper->release();
+        self::assertStringContainsString('<a href="/wda">wda</a>', $html);
+        self::assertStringNotContainsString('&lt;a', $html);
+    }
+
     public function testHiddenHasNoWrapper(): void
     {
         $hidden = Builder::hidden('op', 'confirm');

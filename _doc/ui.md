@@ -187,7 +187,10 @@ Builder::radio('gender', 'm', checked: true);
 | `date/time/datetimeLocal/month/week` | `name, value = '', min = '', max = '', class = ''` |
 | `number/range` | `name, value = '', min = '', max = '', step = '', class = ''` |
 | `file` | `name, accept = '', multiple = false, class = ''` |
-| `checkbox/radio` | `name, value = '1', checked = false, class = ''` |
+| `checkbox/radio` | `name, value = '1', checked = false, class = '', text = ''` |
+
+`text` у `checkbox/radio` принимает `Node|string`: можно передать ссылку или
+другой элемент, он попадёт во второй `span` без экранирования.
 | `hidden` | `name, value = ''` |
 
 Аргументы — явные, без массива параметров; лишние атрибуты — через `attrs()`:

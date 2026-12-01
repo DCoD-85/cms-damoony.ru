@@ -144,7 +144,7 @@ trait FormFields
         string $value = '1',
         bool $checked = false,
         string $class = '',
-        string $text = '',
+        Node|string $text = '',
     ): Element {
         return self::toggle('checkbox', $name, $value, $checked, $class, $text);
     }
@@ -154,7 +154,7 @@ trait FormFields
         string $value = '1',
         bool $checked = false,
         string $class = '',
-        string $text = '',
+        Node|string $text = '',
     ): Element {
         return self::toggle('radio', $name, $value, $checked, $class, $text);
     }
@@ -207,11 +207,12 @@ trait FormFields
         string $value,
         bool $checked,
         string $class,
-        string $text,
+        Node|string $text,
     ): Element {
+        $aria = is_string($text) ? $text : trim(strip_tags($text->release()));
         $attrs = ['type' => $type, 'name' => $name, 'value' => $value]
             + ($checked ? ['checked' => 'checked'] : [])
-            + ($text !== '' ? ['aria-label' => $text] : [])
+            + ($aria !== '' ? ['aria-label' => $aria] : [])
             + self::classAttr($class);
 
         $input = self::el('input', $attrs);
