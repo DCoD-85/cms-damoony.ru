@@ -82,6 +82,13 @@ final class AppFactory
 
         // Сессия, авторизация, CSRF
         $sessionDomain = (string) $config->getByKey(['security', 'session_domain'], '');
+        $httpHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+        $httpHost = explode(':', $httpHost, 2)[0];
+        if ($httpHost === 'localhost' || str_ends_with($httpHost, '.localhost')) {
+            // Для локальных *.localhost cookie должна быть host-only,
+            // иначе браузер не отправит её на этот домен.
+            $sessionDomain = '';
+        }
         $session = new NativeSession('SITE_SESSID', ($_SERVER['HTTPS'] ?? '') === 'on', 'Lax', $sessionDomain);
         $session->start();
         $container->setInstance(\Damoony\Core\Session\SessionInterface::class, $session);

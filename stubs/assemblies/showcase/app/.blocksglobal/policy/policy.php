@@ -41,7 +41,8 @@ final class blocksglobal_policy implements RegionInterface
 
         // No-JS fallback: <form method=POST action=/{lang}/policy/accept> → cookie + 302.
         // JS (M6c): перехватит submit → fetch POST на /{lang}/policy/ajax.
-        $form = Builder::el('form');
+        $form = Builder::form();
+        $form->withoutWrapper();
         $form->attrs()->add('method', 'POST');
         $form->attrs()->add('action', '/' . $lang . '/policy/accept');
         $form->attrs()->classAdd('cookie-accept-form');

@@ -220,7 +220,6 @@ trait FormFields
         if ($text !== '') {
             $label->append($text);
         }
-
         return self::el('div', ['class' => self::fieldWrapper($type)])
             ->append(
                 self::el('span')->append($input),
