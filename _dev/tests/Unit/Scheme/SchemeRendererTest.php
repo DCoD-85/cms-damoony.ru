@@ -90,7 +90,7 @@ final class SchemeRendererTest extends TestCase
         self::assertStringContainsString('<div class="region-center">content-center</div>', $html);
     }
 
-    public function testMissingRegionRemovesSlot(): void
+    public function testMissingRegionRendersStub(): void
     {
         $r = new SchemeRenderer();
         $skeleton = [
@@ -101,6 +101,6 @@ final class SchemeRendererTest extends TestCase
         ];
 
         $html = $r->render($skeleton, new RegionRegistry(), $this->ctx())->release();
-        self::assertSame('<div><main></main></div>', $html);
+        self::assertSame('<div><main><div data-block="ghost"></div></main></div>', $html);
     }
 }

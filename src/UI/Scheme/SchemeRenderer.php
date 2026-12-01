@@ -51,12 +51,15 @@ final class SchemeRenderer
         foreach ($el->children() as $child) {
             if ($child instanceof Slot) {
                 $region = $regions->get($child->name());
+                $wrapper = new Element('div');
+                $wrapper->attrs()->add('data-block', $child->name());
+
                 if ($region !== null && $region->enabled()) {
-                    $wrapper = new Element('div');
-                    $wrapper->attrs()->add('data-block', $child->name());
                     $wrapper->append($region->render($context));
-                    $newChildren[] = $wrapper;
                 }
+
+                // Заглушка: слот остаётся в раскладке, даже если блока нет
+                $newChildren[] = $wrapper;
             } elseif ($child instanceof Element) {
                 $this->replaceSlots($child, $regions, $context);
                 $newChildren[] = $child;
