@@ -177,6 +177,17 @@ final class PageHandler implements PageHandlerInterface
                 $regions->add(new ContentRegion('center', $result));
             }
 
+            // Flash забираем до рендера блоков: toast-блок не должен съедать сообщения
+            $flash = $context->service('flash');
+            $messages = $flash instanceof \Damoony\Core\Flash ? $flash->pull() : [];
+            $m->messages($messages);
+            foreach ($messages as $message) {
+                if ($message['type'] === 'error') {
+                    $m->ok(false);
+                    break;
+                }
+            }
+
             // Собираем блоки (для быстрых обновлений)
             foreach ($ajaxBlocks as $blockName) {
                 $region = $regions->get($blockName);
@@ -200,9 +211,6 @@ final class PageHandler implements PageHandlerInterface
                 } catch (\RuntimeException $e) {
                 }
             }
-
-            $flash = $context->service('flash');
-            $m->messages($flash instanceof \Damoony\Core\Flash ? $flash->pull() : []);
 
             return $m->toResponse();
         }

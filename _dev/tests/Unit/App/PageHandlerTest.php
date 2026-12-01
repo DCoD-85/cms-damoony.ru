@@ -8,8 +8,10 @@ use Damoony\Core\App\PageHandler;
 use Damoony\Core\Domain\DomainContext;
 use Damoony\Core\Domain\DomainResolverInterface;
 use Damoony\Core\Error\ErrorPage;
+use Damoony\Core\Flash;
 use Damoony\Core\Http\Request;
 use Damoony\Core\Routing\RouteMatch;
+use Damoony\Core\Session\SessionInterface;
 use Damoony\UI\Region\RegionContext;
 use PHPUnit\Framework\TestCase;
 
@@ -82,6 +84,57 @@ final class PageHandlerTest extends TestCase
             new DomainContext('example.ru', 'example.ru', 'www', 'default', 'ru-RU', true),
             null,
             ['paths' => $paths],
+        );
+    }
+
+    private function ajaxCtx(): RegionContext
+    {
+        $session = new class () implements SessionInterface {
+            /** @var array<string, mixed> */
+            private array $data = [];
+
+            public function start(): void
+            {
+            }
+
+            public function isStarted(): bool
+            {
+                return true;
+            }
+
+            public function get(string $key, mixed $default = null): mixed
+            {
+                return $this->data[$key] ?? $default;
+            }
+
+            public function set(string $key, mixed $value): void
+            {
+                $this->data[$key] = $value;
+            }
+
+            public function remove(string $key): void
+            {
+                unset($this->data[$key]);
+            }
+
+            public function regenerate(): void
+            {
+            }
+
+            public function destroy(): void
+            {
+                $this->data = [];
+            }
+        };
+
+        return new RegionContext(
+            new Request('POST', '/ajax', [], [], ['x-requested-with' => 'XMLHttpRequest']),
+            new DomainContext('example.ru', 'example.ru', 'www', 'default', 'ru-RU', true),
+            null,
+            [
+                'paths' => new \Damoony\Core\Files\Paths(sys_get_temp_dir()),
+                'flash' => new Flash($session),
+            ],
         );
     }
 
@@ -160,6 +213,36 @@ final class PageHandlerTest extends TestCase
         $h = new PageHandler($this->root, $this->resolver());
         $r = $h->handle(RouteMatch::found('algoritm_ph_nul', 'ph_nul'), $this->ctx());
         self::assertSame(204, $r->status);
+    }
+
+    public function testAjaxFlashErrorBecomesMessage(): void
+    {
+        $this->writePage('ph_ajax', 'algoritm_ph_ajax', <<<'PHP'
+            <?php
+            namespace example\www;
+            use Damoony\Core\Flash;
+            use Damoony\UI\Builder;
+            use Damoony\UI\Node;
+            use Damoony\UI\Page\Page;
+            final class algoritm_ph_ajax extends Page {
+                protected function content(): Node {
+                    $flash = $this->context->service('flash');
+                    if ($flash instanceof Flash) {
+                        $flash->add('error', 'bad');
+                    }
+                    return Builder::div('page');
+                }
+            }
+            PHP);
+
+        $r = new PageHandler($this->root, $this->resolver())
+            ->handle(RouteMatch::found('algoritm_ph_ajax', 'ph_ajax'), $this->ajaxCtx());
+
+        self::assertSame(200, $r->status);
+        $data = json_decode($r->body, true, 512, JSON_THROW_ON_ERROR);
+        self::assertFalse($data['ok']);
+        self::assertSame([['type' => 'error', 'text' => 'bad']], $data['messages']);
+        self::assertStringNotContainsString('toast-item', $data['blocks']['toast'] ?? '');
     }
 
     public function testProdHidesExceptionMessage(): void
