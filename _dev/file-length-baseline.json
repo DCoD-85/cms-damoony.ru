@@ -1,0 +1,9 @@
+{
+    "_comment": "Legacy-файлы >300 строк. AI-слой (ai_agent/*.py) заморожен — до разморозки остаётся в exceptions, не рефакторим. Остальные записи добавлять только как осознанный временный долг с планом разбиения.",
+    "max": 300,
+    "grandfathered": [
+        "ai_agent/brain.py",
+        "ai_agent/content.py",
+        "ai_agent/orchestrator.py"
+    ]
+}

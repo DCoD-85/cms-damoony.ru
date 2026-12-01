@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'refactor/**']
   pull_request:
     branches: [main]
 
@@ -30,7 +30,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter, fileinfo, openssl, pdo_mysql, pdo_sqlite, curl, gd
+          extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter, fileinfo, openssl, pdo_mysql, pdo_sqlite, curl, gd, zip
           tools: composer:v2
           ini-values: memory_limit=512M
 
@@ -49,23 +49,11 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
 
       - name: Prepare runtime dirs
-        run: mkdir -p var _dev/var && touch var/.gitkeep
+        run: mkdir -p var _dev/var config && touch var/.gitkeep
 
-      - name: Configure CI Site
+      - name: Configure CI config
         run: |
-          mkdir -p config
-          cat > config/site.config <<EOF
-          {
-              "domains_real": {"127.0.0.1": "local_ru"},
-              "domains_mirrors": {"127.0.0.1": "127.0.0.1"},
-              "domains_mirrors_available": {"127.0.0.1": true},
-              "alliases": {"127.0.0.1": {"www": {"available": true, "langs": ["ru"]}}}
-          }
-          EOF
-
-      - name: Configure CI DB
-        run: |
-          cat > config/engine.config <<EOF
+          cat > config/engine.config <<'EOF'
           {
               "db": {
                   "driver": "mysql",
@@ -73,33 +61,45 @@ jobs:
                   "dbname": "damoony_ci",
                   "user": "root",
                   "password": "root"
+              },
+              "security": {
+                  "allow_php_blocks": false
               }
           }
           EOF
-          cat > config/site.config <<EOF
+          cat > config/site.config <<'EOF'
           {
-              "domains_real": {"damoony.ru": "damoony.ru"},
-              "domains_available": {"damoony.ru": true},
-              "alliases_real": {"damoony.ru": {"www": "www"}},
-              "alliases_available": {"damoony.ru": {"www": true}},
-              "alliases_langs": {"damoony.ru": {"www": ["ru"]}}
+              "domains_app": {
+                  "ci.local": {
+                      "folder": "ci.local",
+                      "namespace": "ci_local",
+                      "mirrors": {"ci.local": {"available": true}},
+                      "langs": ["ru", "en"],
+                      "aliases": {"www": {"available": true, "langs": ["ru", "en"]}},
+                      "scheme": "www",
+                      "default_alias": "www",
+                      "stub": "maintenance"
+                  }
+              }
           }
           EOF
-          cat > config/agent.config <<EOF
-          {"allowed_domains": ["damoony.ru"]}
-          EOF
-          if [ -f config/ainet.config.example ]; then cp config/ainet.config.example config/ainet.config; fi
-          php bin/cli.php db:migrate
+
+      - name: Init CLI identity
+        run: php bin/cli.php cli:init --name=ci
+
+      - name: Migrate database
+        run: php bin/cli.php db:migrate
+
+      - name: Scaffold CI project
+        run: php bin/cli.php new --domain=ci.local --assembly=minimal --force
 
       - name: Structure check
         run: php bin/cli.php structure:check
 
-      - name: Create Test Admin
-        run: |
-          php bin/cli.php admin:passwd --name=admin --password=secret123
-          php bin/cli.php admin:new --role=superadmin --force
+      - name: Create test admin
+        run: php bin/cli.php admin:create --login=admin --password=secret12345 --role=superadmin
 
-      - name: Start PHP Dev Server
+      - name: Start PHP dev server
         run: |
           php -S 127.0.0.1:8080 -t www/ www/router.php > /tmp/server.log 2>&1 &
           sleep 2
@@ -112,3 +112,6 @@ jobs:
 
       - name: PHP-CS-Fixer (dry-run)
         run: php vendor/bin/php-cs-fixer fix --config=_dev/.php-cs-fixer.php --dry-run --diff
+
+      - name: File length (<=300)
+        run: php _dev/check-file-length.php
