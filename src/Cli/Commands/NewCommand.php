@@ -27,13 +27,15 @@ use Throwable;
 final class NewCommand implements CommandInterface
 {
     private const ALIAS_RE = '/^[a-z][a-z0-9_]*$/';
-    private const LANG_RE = '/^[a-z]{2}$/';
+
+    private readonly ProjectLanguageResolver $langs;
 
     public function __construct(
         private readonly Paths $paths,
         private readonly SiteConfig $site,
         private readonly SiteConfigWriter $writer,
     ) {
+        $this->langs = new ProjectLanguageResolver($paths);
     }
 
     public function name(): string
@@ -83,13 +85,13 @@ final class NewCommand implements CommandInterface
         }
 
         try {
-            [$projectLangs, $defaultLang, $aliasLangs] = $this->resolveLangs(
+            [$projectLangs, $defaultLang, $aliasLangs] = $this->langs->resolve(
                 $manifest,
                 $langsArg,
                 $defaultArg,
                 $alias,
             );
-            $this->assertI18n($assembly, $projectLangs, $manifest, $langsArg);
+            $this->langs->assertI18n($assembly, $projectLangs, $manifest, $langsArg);
         } catch (RuntimeException $e) {
             $r->error($e->getMessage());
 
@@ -155,7 +157,7 @@ final class NewCommand implements CommandInterface
             foreach ($aliases as $aliasName) {
                 $langsForAlias = $aliasName === $alias
                     ? $aliasLangs
-                    : $this->aliasLangsFor($manifest, $aliasName, $defaultLang);
+                    : $this->langs->aliasLangsFor($manifest, $aliasName, $defaultLang);
                 $this->writer->ensureAlias($domain, $aliasName, $langsForAlias);
                 $this->writer->setAliasLangs($domain, $aliasName, $langsForAlias);
             }
@@ -196,116 +198,4 @@ final class NewCommand implements CommandInterface
         return $r;
     }
 
-    /**
-     * @return array{0: list<string>, 1: string, 2: list<string>}
-     */
-    private function resolveLangs(AssemblyManifest $manifest, string $langsArg, string $defaultArg, string $alias): array
-    {
-        if ($langsArg !== '') {
-            $projectLangs = $this->parseLangs($langsArg);
-            $defaultLang = $defaultArg !== '' ? $defaultArg : $manifest->defaultLang();
-            if (!in_array($defaultLang, $projectLangs, true)) {
-                $defaultLang = $projectLangs[0];
-            }
-
-            $ordered = $this->defaultFirst($projectLangs, $defaultLang);
-
-            return [$ordered, $defaultLang, $ordered];
-        }
-
-        $projectLangs = $manifest->projectLangs();
-
-        if ($defaultArg !== '' && !in_array($defaultArg, $projectLangs, true)) {
-            throw new RuntimeException('--default-lang не входит в языки проекта: ' . $defaultArg);
-        }
-
-        $defaultLang = $defaultArg !== '' ? $defaultArg : $manifest->defaultLang();
-        $projectLangs = $this->defaultFirst($projectLangs, $defaultLang);
-        $aliasLangs = $manifest->aliasLangs($alias);
-
-        if ($defaultArg !== '' && !in_array($defaultLang, $aliasLangs, true)) {
-            throw new RuntimeException('--default-lang не входит в языки алиаса ' . $alias . ': ' . $defaultLang);
-        }
-        if (in_array($defaultLang, $aliasLangs, true)) {
-            $aliasLangs = $this->defaultFirst($aliasLangs, $defaultLang);
-        }
-
-        return [$projectLangs, $defaultLang, $aliasLangs];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function aliasLangsFor(AssemblyManifest $manifest, string $alias, string $defaultLang): array
-    {
-        $langs = $manifest->aliasLangs($alias);
-
-        return in_array($defaultLang, $langs, true) ? $this->defaultFirst($langs, $defaultLang) : $langs;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function parseLangs(string $langsArg): array
-    {
-        $langs = [];
-        foreach (explode(',', $langsArg) as $raw) {
-            $lang = trim($raw);
-            if ($lang === '') {
-                continue;
-            }
-            if (preg_match(self::LANG_RE, $lang) !== 1) {
-                throw new RuntimeException('--langs: язык — две строчные буквы, например ru');
-            }
-            if (in_array($lang, $langs, true)) {
-                throw new RuntimeException('--langs: язык повторяется — ' . $lang);
-            }
-            $langs[] = $lang;
-        }
-
-        if ($langs === []) {
-            throw new RuntimeException('--langs: нужен хотя бы один язык');
-        }
-
-        return $langs;
-    }
-
-    /**
-     * @param list<string> $langs
-     *
-     * @return list<string>
-     */
-    private function defaultFirst(array $langs, string $defaultLang): array
-    {
-        $ordered = [$defaultLang];
-        foreach ($langs as $lang) {
-            if ($lang !== $defaultLang) {
-                $ordered[] = $lang;
-            }
-        }
-
-        return $ordered;
-    }
-
-    /**
-     * @param list<string> $projectLangs
-     */
-    private function assertI18n(string $assembly, array $projectLangs, AssemblyManifest $manifest, string $langsArg): void
-    {
-        if (!$manifest->hasLangs() && $langsArg === '') {
-            return;
-        }
-
-        $dir = $this->paths->root() . '/stubs/assemblies/' . $assembly . '/app/.i18nglobal';
-        $missing = [];
-        foreach ($projectLangs as $lang) {
-            if (!is_file($dir . '/' . $lang . '.json')) {
-                $missing[] = '.i18nglobal/' . $lang . '.json';
-            }
-        }
-
-        if ($missing !== []) {
-            throw new RuntimeException('В сборке ' . $assembly . ' нет переводов: ' . implode(', ', $missing));
-        }
-    }
 }

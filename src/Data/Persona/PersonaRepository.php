@@ -5,57 +5,56 @@ declare(strict_types=1);
 namespace Damoony\Data\Persona;
 
 use Damoony\Data\Db\Connection;
-use PDOException;
-use RuntimeException;
 
 /**
- * Persona: глобальные учётные записи, членство в проектах, заявки,
- * установки и персональные сборки.
+ * Persona: фасад репозитория. Логика разложена по агрегатам:
+ * PersonaAccounts, PersonaMembers, PersonaInvites, PersonaRequests,
+ * PersonaInstallations, PersonaBuilds.
  */
 final class PersonaRepository
 {
-    public function __construct(private readonly Connection $conn)
+    private readonly PersonaAccounts $accounts;
+    private readonly PersonaMembers $members;
+    private readonly PersonaInvites $invites;
+    private readonly PersonaRequests $requests;
+    private readonly PersonaInstallations $installations;
+    private readonly PersonaBuilds $builds;
+
+    public function __construct(Connection $conn)
     {
+        $this->accounts = new PersonaAccounts($conn);
+        $this->members = new PersonaMembers($conn);
+        $this->invites = new PersonaInvites($conn);
+        $this->requests = new PersonaRequests($conn);
+        $this->installations = new PersonaInstallations($conn);
+        $this->builds = new PersonaBuilds($conn);
     }
 
     public function createAccount(string $email, ?string $passwordHash = null, string $status = 'pending'): int
     {
-        try {
-            $this->conn->pdo()->prepare(
-                'INSERT INTO persona_accounts (email, password_hash, status) VALUES (:email, :hash, :status)',
-            )->execute(['email' => $email, 'hash' => $passwordHash, 'status' => $status]);
-        } catch (PDOException $e) {
-            throw new RuntimeException('Аккаунт с таким email уже существует', 0, $e);
-        }
-
-        return (int) $this->conn->pdo()->lastInsertId();
+        return $this->accounts->createAccount($email, $passwordHash, $status);
     }
 
     /** @return array<string, mixed>|array{} */
     public function accountByEmail(string $email): array
     {
-        $stmt = $this->conn->pdo()->prepare('SELECT * FROM persona_accounts WHERE email = :email LIMIT 1');
-        $stmt->execute(['email' => $email]);
-        $row = $stmt->fetch();
-
-        return $row === false ? [] : $row;
+        return $this->accounts->accountByEmail($email);
     }
 
     /** @return array<string, mixed>|array{} */
     public function accountById(int $id): array
     {
-        $stmt = $this->conn->pdo()->prepare('SELECT * FROM persona_accounts WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch();
-
-        return $row === false ? [] : $row;
+        return $this->accounts->accountById($id);
     }
 
     public function setAccountPassword(int $accountId, string $passwordHash): void
     {
-        $this->conn->pdo()->prepare(
-            'UPDATE persona_accounts SET password_hash = :hash, status = :status WHERE id = :id',
-        )->execute(['hash' => $passwordHash, 'status' => 'active', 'id' => $accountId]);
+        $this->accounts->setAccountPassword($accountId, $passwordHash);
+    }
+
+    public function accountsCount(): int
+    {
+        return $this->accounts->accountsCount();
     }
 
     public function createMember(
@@ -65,120 +64,40 @@ final class PersonaRepository
         string $role = 'user',
         string $status = 'active',
     ): int {
-        $existing = $this->member($accountId, $project, $alias);
-        if ($existing !== []) {
-            return (int) $existing['id'];
-        }
-
-        $this->conn->pdo()->prepare(
-            'INSERT INTO project_members (account_id, project, alias, role, status)
-             VALUES (:account, :project, :alias, :role, :status)',
-        )->execute([
-            'account' => $accountId,
-            'project' => $project,
-            'alias' => $alias,
-            'role' => $role,
-            'status' => $status,
-        ]);
-
-        return (int) $this->conn->pdo()->lastInsertId();
+        return $this->members->createMember($accountId, $project, $alias, $role, $status);
     }
 
     /** @return array<string, mixed>|array{} */
     public function member(int $accountId, string $project, string $alias = ''): array
     {
-        $stmt = $this->conn->pdo()->prepare(
-            'SELECT * FROM project_members
-             WHERE account_id = :account AND project = :project AND alias = :alias
-             LIMIT 1',
-        );
-        $stmt->execute(['account' => $accountId, 'project' => $project, 'alias' => $alias]);
-        $row = $stmt->fetch();
-
-        return $row === false ? [] : $row;
+        return $this->members->member($accountId, $project, $alias);
     }
 
     /** @return list<array<string, mixed>> */
     public function membersFor(int $accountId): array
     {
-        $stmt = $this->conn->pdo()->prepare(
-            'SELECT * FROM project_members WHERE account_id = :account ORDER BY project, alias',
-        );
-        $stmt->execute(['account' => $accountId]);
-
-        /** @var list<array<string, mixed>> $rows */
-        $rows = array_values($stmt->fetchAll() ?: []);
-
-        return $rows;
+        return $this->members->membersFor($accountId);
     }
 
     public function setMemberStatus(int $memberId, string $status): void
     {
-        $this->conn->pdo()->prepare('UPDATE project_members SET status = :status WHERE id = :id')
-            ->execute(['status' => $status, 'id' => $memberId]);
+        $this->members->setMemberStatus($memberId, $status);
     }
 
     public function createInvite(int $accountId, string $tokenHash, string $expiresAt): int
     {
-        $this->conn->pdo()->prepare(
-            'INSERT INTO persona_invites (account_id, token_hash, expires_at)
-             VALUES (:account, :token, :expires)',
-        )->execute(['account' => $accountId, 'token' => $tokenHash, 'expires' => $expiresAt]);
-
-        return (int) $this->conn->pdo()->lastInsertId();
+        return $this->invites->createInvite($accountId, $tokenHash, $expiresAt);
     }
 
     /** @return array<string, mixed>|array{} */
     public function inviteByToken(string $tokenHash): array
     {
-        $stmt = $this->conn->pdo()->prepare(
-            'SELECT * FROM persona_invites WHERE token_hash = :token AND used_at IS NULL LIMIT 1',
-        );
-        $stmt->execute(['token' => $tokenHash]);
-        $row = $stmt->fetch();
-
-        return $row === false ? [] : $row;
+        return $this->invites->inviteByToken($tokenHash);
     }
 
     public function consumeInvite(int $inviteId): void
     {
-        $this->conn->pdo()->prepare('UPDATE persona_invites SET used_at = :used WHERE id = :id')
-            ->execute(['used' => gmdate('Y-m-d H:i:s'), 'id' => $inviteId]);
-    }
-
-    /** @return list<array<string, mixed>> */
-    public function pendingInstallations(): array
-    {
-        $stmt = $this->conn->pdo()->prepare(
-            'SELECT * FROM installations WHERE status = :status ORDER BY id DESC',
-        );
-        $stmt->execute(['status' => 'pending']);
-
-        /** @var list<array<string, mixed>> $rows */
-        $rows = array_values($stmt->fetchAll() ?: []);
-
-        return $rows;
-    }
-
-    public function accountsCount(): int
-    {
-        $stmt = $this->conn->pdo()->query('SELECT COUNT(*) FROM persona_accounts');
-
-        return $stmt === false ? 0 : (int) $stmt->fetchColumn();
-    }
-
-    /** @return list<array<string, mixed>> */
-    public function installationsFor(int $accountId): array
-    {
-        $stmt = $this->conn->pdo()->prepare(
-            'SELECT * FROM installations WHERE account_id = :account ORDER BY id DESC',
-        );
-        $stmt->execute(['account' => $accountId]);
-
-        /** @var list<array<string, mixed>> $rows */
-        $rows = array_values($stmt->fetchAll() ?: []);
-
-        return $rows;
+        $this->invites->consumeInvite($inviteId);
     }
 
     /**
@@ -186,55 +105,36 @@ final class PersonaRepository
      */
     public function createRequest(string $name, string $email, string $comment, array $projects = []): int
     {
-        $this->conn->pdo()->prepare(
-            'INSERT INTO registration_requests (name, email, comment, projects, status)
-             VALUES (:name, :email, :comment, :projects, :status)',
-        )->execute([
-            'name' => $name,
-            'email' => $email,
-            'comment' => $comment,
-            'projects' => json_encode($projects, JSON_UNESCAPED_UNICODE),
-            'status' => 'pending',
-        ]);
-
-        return (int) $this->conn->pdo()->lastInsertId();
+        return $this->requests->createRequest($name, $email, $comment, $projects);
     }
 
     /** @return list<array<string, mixed>> */
     public function pendingRequests(): array
     {
-        $stmt = $this->conn->pdo()->prepare(
-            "SELECT * FROM registration_requests WHERE status = 'pending' ORDER BY created_at, id",
-        );
-        $stmt->execute();
-
-        /** @var list<array<string, mixed>> $rows */
-        $rows = array_values($stmt->fetchAll() ?: []);
-
-        return $rows;
+        return $this->requests->pendingRequests();
     }
 
     /** @return array<string, mixed>|array{} */
     public function requestById(int $id): array
     {
-        $stmt = $this->conn->pdo()->prepare('SELECT * FROM registration_requests WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch();
-
-        return $row === false ? [] : $row;
+        return $this->requests->requestById($id);
     }
 
     public function decideRequest(int $id, string $status, string $decidedBy): void
     {
-        $this->conn->pdo()->prepare(
-            'UPDATE registration_requests SET status = :status, decided_at = :decided_at, decided_by = :by
-             WHERE id = :id',
-        )->execute([
-            'status' => $status,
-            'decided_at' => gmdate('Y-m-d H:i:s'),
-            'by' => $decidedBy,
-            'id' => $id,
-        ]);
+        $this->requests->decideRequest($id, $status, $decidedBy);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function pendingInstallations(): array
+    {
+        return $this->installations->pendingInstallations();
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function installationsFor(int $accountId): array
+    {
+        return $this->installations->installationsFor($accountId);
     }
 
     /**
@@ -250,65 +150,34 @@ final class PersonaRepository
         string $status = 'pending',
         array $aliases = [],
     ): int {
-        $this->conn->pdo()->prepare(
-            'INSERT INTO installations (account_id, domain, assembly, langs, aliases, status, token_hash)
-             VALUES (:account, :domain, :assembly, :langs, :aliases, :status, :token)',
-        )->execute([
-            'account' => $accountId,
-            'domain' => $domain,
-            'assembly' => $assembly,
-            'langs' => implode(',', $langs),
-            'aliases' => $aliases === [] ? null : implode(',', $aliases),
-            'status' => $status,
-            'token' => $tokenHash,
-        ]);
-
-        return (int) $this->conn->pdo()->lastInsertId();
+        return $this->installations->createInstallation($accountId, $domain, $assembly, $langs, $tokenHash, $status, $aliases);
     }
 
     /** @return array<string, mixed>|array{} */
     public function installationByToken(string $tokenHash): array
     {
-        $stmt = $this->conn->pdo()->prepare('SELECT * FROM installations WHERE token_hash = :token LIMIT 1');
-        $stmt->execute(['token' => $tokenHash]);
-        $row = $stmt->fetch();
-
-        return $row === false ? [] : $row;
+        return $this->installations->installationByToken($tokenHash);
     }
 
     /** @return array<string, mixed>|array{} */
     public function installationById(int $id): array
     {
-        $stmt = $this->conn->pdo()->prepare('SELECT * FROM installations WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch();
-
-        return $row === false ? [] : $row;
+        return $this->installations->installationById($id);
     }
 
     public function setInstallationToken(int $installationId, string $tokenHash): void
     {
-        $this->conn->pdo()->prepare('UPDATE installations SET token_hash = :token, status = :status WHERE id = :id')
-            ->execute(['token' => $tokenHash, 'status' => 'pending', 'id' => $installationId]);
+        $this->installations->setInstallationToken($installationId, $tokenHash);
     }
 
     public function markClaimed(int $installationId): void
     {
-        $this->conn->pdo()->prepare(
-            'UPDATE installations
-             SET claimed_at = :claimed, install_count = install_count + 1, status = :status
-             WHERE id = :id',
-        )->execute([
-            'claimed' => gmdate('Y-m-d H:i:s'),
-            'status' => 'active',
-            'id' => $installationId,
-        ]);
+        $this->installations->markClaimed($installationId);
     }
 
     public function setInstallationStatus(int $installationId, string $status): void
     {
-        $this->conn->pdo()->prepare('UPDATE installations SET status = :status WHERE id = :id')
-            ->execute(['status' => $status, 'id' => $installationId]);
+        $this->installations->setInstallationStatus($installationId, $status);
     }
 
     public function createBuild(
@@ -319,56 +188,28 @@ final class PersonaRepository
         int $size,
         string $expiresAt,
     ): int {
-        $this->conn->pdo()->prepare(
-            'INSERT INTO builds (installation_id, version, file, sha256, size, expires_at)
-             VALUES (:installation, :version, :file, :sha, :size, :expires)',
-        )->execute([
-            'installation' => $installationId,
-            'version' => $version,
-            'file' => $file,
-            'sha' => $sha256,
-            'size' => $size,
-            'expires' => $expiresAt,
-        ]);
-
-        return (int) $this->conn->pdo()->lastInsertId();
+        return $this->builds->createBuild($installationId, $version, $file, $sha256, $size, $expiresAt);
     }
 
     /** @return list<array<string, mixed>> */
     public function expiredBuilds(): array
     {
-        $stmt = $this->conn->pdo()->prepare(
-            'SELECT * FROM builds WHERE expires_at <= :now ORDER BY id',
-        );
-        $stmt->execute(['now' => gmdate('Y-m-d H:i:s')]);
-
-        /** @var list<array<string, mixed>> $rows */
-        $rows = array_values($stmt->fetchAll() ?: []);
-
-        return $rows;
+        return $this->builds->expiredBuilds();
     }
 
     public function deleteBuild(int $buildId): void
     {
-        $this->conn->pdo()->prepare('DELETE FROM builds WHERE id = :id')->execute(['id' => $buildId]);
+        $this->builds->deleteBuild($buildId);
     }
 
     /** @return array<string, mixed>|array{} */
     public function activeBuild(int $installationId): array
     {
-        $stmt = $this->conn->pdo()->prepare(
-            'SELECT * FROM builds WHERE installation_id = :installation AND expires_at > :now
-             ORDER BY id DESC LIMIT 1',
-        );
-        $stmt->execute(['installation' => $installationId, 'now' => gmdate('Y-m-d H:i:s')]);
-        $row = $stmt->fetch();
-
-        return $row === false ? [] : $row;
+        return $this->builds->activeBuild($installationId);
     }
 
     public function incrementDownload(int $buildId): void
     {
-        $this->conn->pdo()->prepare('UPDATE builds SET download_count = download_count + 1 WHERE id = :id')
-            ->execute(['id' => $buildId]);
+        $this->builds->incrementDownload($buildId);
     }
 }

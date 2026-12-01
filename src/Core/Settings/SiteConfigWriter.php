@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Damoony\Core\Settings;
 
-use Damoony\Core\Files\Fs;
-use JsonException;
 use RuntimeException;
 
 /**
- * Запись site.config (схема domains_app) с сохранением неизвестных ключей.
+ * Мутации site.config (схема domains_app) с сохранением неизвестных ключей.
  *
  * Каждая мутация начинается с чтения файла целиком и заканчивается атомарной
- * записью. Перед записью результат валидируется через SiteConfig::fromArray(),
- * поэтому битый конфиг физически не может попасть на диск.
+ * записью через SiteConfigStore (там же валидация до записи).
  */
 final class SiteConfigWriter
 {
-    public function __construct(private readonly string $path)
+    private readonly SiteConfigStore $store;
+
+    public function __construct(string $path)
     {
+        $this->store = new SiteConfigStore($path);
     }
 
     public static function forRoot(string $root): self
@@ -28,7 +28,7 @@ final class SiteConfigWriter
 
     public function path(): string
     {
-        return $this->path;
+        return $this->store->path();
     }
 
     /**
@@ -36,24 +36,7 @@ final class SiteConfigWriter
      */
     public function load(): array
     {
-        if (!is_file($this->path)) {
-            return ['domains_app' => []];
-        }
-
-        $raw = Fs::read($this->path);
-
-        try {
-            $data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException $e) {
-            throw new RuntimeException('site.config: некорректный JSON: ' . $e->getMessage(), 0, $e);
-        }
-
-        if (!is_array($data)) {
-            throw new RuntimeException('site.config: ожидался JSON-объект');
-        }
-
-        /** @var array<string, mixed> $data */
-        return $data;
+        return $this->store->load();
     }
 
     /**
@@ -61,17 +44,7 @@ final class SiteConfigWriter
      */
     public function save(array $data): void
     {
-        if (!isset($data['domains_app']) || !is_array($data['domains_app'])) {
-            $data['domains_app'] = [];
-        }
-
-        // Валидация до записи: битый конфиг не должен попасть на диск.
-        SiteConfig::fromArray($data);
-
-        Fs::writeAtomic(
-            $this->path,
-            json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n",
-        );
+        $this->store->save($data);
     }
 
     /**

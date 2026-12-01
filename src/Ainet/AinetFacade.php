@@ -23,14 +23,19 @@ use Damoony\Ainet\ImageSearch\WikimediaProvider;
  */
 final class AinetFacade
 {
+    private readonly AinetFetcher $fetcher;
+    private readonly ImageDownloader $downloader;
+
     /** @param array<string, ProviderInterface> $providers */
     public function __construct(
         private readonly AinetConfig $config,
-        private readonly HttpClient $http,
+        HttpClient $http,
         private readonly Cache $cache,
         private readonly array $providers,
         private readonly ?RateLimiter $rateLimiter = null,
     ) {
+        $this->fetcher = new AinetFetcher($http, $cache, $rateLimiter);
+        $this->downloader = new ImageDownloader($config, $this->fetcher);
     }
 
     public static function createFromConfig(string $configFile, string $cacheDir): self
@@ -71,17 +76,9 @@ final class AinetFacade
     /** @return array<string, mixed> */
     public function status(): array
     {
-        $stats = $this->cache->stats();
+        $stats = $this->cacheStats();
 
-        $rateLimit = $this->rateLimiter !== null
-            ? $this->rateLimiter->stats()
-            : [
-                'used' => 0,
-                'max' => $this->config->ratePerMin,
-                'window' => 60,
-                'remaining' => $this->config->ratePerMin,
-                'reset_in' => 0,
-            ];
+        $rateLimit = $this->rateLimiterStats();
 
         return [
             'ok' => true,
@@ -175,68 +172,21 @@ final class AinetFacade
     /** @return array<string, mixed> */
     public function fetchJson(string $url): array
     {
-        try {
-            [$response, $cached] = $this->fetchWithCache($url);
-        } catch (AinetException $e) {
-            return $this->error($e->getMessage(), $e->hint, ['url' => $url]);
-        }
-
-        if (!$response->isSuccess()) {
-            return $this->error(
-                "HTTP {$response->status}",
-                'Server returned error status',
-                ['url' => $url, 'status' => $response->status],
-            );
-        }
-
-        $decoded = json_decode($response->body, true);
-        if (!is_array($decoded)) {
-            return $this->error('Invalid JSON', 'Response body is not valid JSON', ['url' => $url]);
-        }
-
-        return [
-            'ok' => true,
-            'data' => [
-                'json' => $decoded,
-                'status' => $response->status,
-                'cached' => $cached,
-            ],
-        ];
+        return $this->fetcher->fetchJson($url);
     }
 
     /** @return array<string, mixed> */
     public function fetchText(string $url): array
     {
-        try {
-            [$response, $cached] = $this->fetchWithCache($url);
-        } catch (AinetException $e) {
-            return $this->error($e->getMessage(), $e->hint, ['url' => $url]);
-        }
-
-        if (!$response->isSuccess()) {
-            return $this->error(
-                "HTTP {$response->status}",
-                'Server returned error status',
-                ['url' => $url, 'status' => $response->status],
-            );
-        }
-
-        return [
-            'ok' => true,
-            'data' => [
-                'text' => $response->body,
-                'status' => $response->status,
-                'size' => $response->size(),
-                'cached' => $cached,
-            ],
-        ];
+        return $this->fetcher->fetchText($url);
     }
 
     /**
      * Скачать картинку. НЕ пишет на диск — возвращает bytes + meta.
      * Запись в /content/ — через cli.php content:store (в AICLI).
+     *
+     * @return array<string, mixed>
      */
-    /** @return array<string, mixed> */
     public function downloadImage(
         string $url,
         string $domain,
@@ -244,151 +194,25 @@ final class AinetFacade
         string $category,
         string $alt = '',
     ): array {
-        if (!preg_match('/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/', $domain) || str_contains($domain, '..')) {
-            return $this->error('Invalid domain', 'Must match FQDN (a-z0-9.-), no ".."', ['domain' => $domain]);
-        }
-        if (!preg_match('/^[a-z][a-z0-9_]*$/', $allias)) {
-            return $this->error('Invalid allias', 'Must match [a-z][a-z0-9_]*', ['allias' => $allias]);
-        }
-        if (!preg_match('/^[a-z0-9_-]{1,32}$/', $category)) {
-            return $this->error('Invalid category', 'Must match [a-z0-9_-]{1,32}', ['category' => $category]);
-        }
+        return $this->downloader->download($url, $domain, $allias, $category, $alt);
+    }
 
-        try {
-            [$response, $cached] = $this->fetchWithCache($url);
-        } catch (AinetException $e) {
-            return $this->error($e->getMessage(), $e->hint, ['url' => $url]);
-        }
-
-        if (!$response->isSuccess()) {
-            return $this->error(
-                "HTTP {$response->status}",
-                'Server returned error status',
-                ['url' => $url, 'status' => $response->status],
-            );
-        }
-        if ($response->truncated) {
-            return $this->error(
-                'Image too large',
-                "Max size {$this->config->maxSize} bytes",
-                ['url' => $url, 'size' => $response->size()],
-            );
-        }
-
-        $mime = $response->mime();
-        if (!in_array($mime, $this->config->allowedMimes, true)) {
-            return $this->error(
-                "Blocked MIME '{$mime}'",
-                'Allowed: ' . implode(', ', $this->config->allowedMimes),
-                ['url' => $url, 'mime' => $mime],
-            );
-        }
-
-        $dims = $this->imageDimensions($response->body);
-        if ($dims === null) {
-            return $this->error('Cannot read image dimensions', 'Image may be corrupted or not a real image', ['url' => $url]);
-        }
-        [$width, $height] = $dims;
-        $min = $this->config->minImageDimension;
-        if ($width < $min || $height < $min) {
-            return $this->error(
-                "Image too small ({$width}x{$height})",
-                "Minimum {$min}x{$min}",
-                ['url' => $url, 'width' => $width, 'height' => $height],
-            );
-        }
-
-        $hash = substr(hash('sha256', $response->body), 0, 16);
-        $ext = $this->extFromMime($mime);
-
-        $meta = [
-            'source_url' => $url,
-            'alt' => $alt,
-            'size' => $response->size(),
-            'mime' => $mime,
-            'width' => $width,
-            'height' => $height,
-            'hash' => $hash,
-            'downloaded_at' => gmdate('Y-m-d\TH:i:s\Z'),
-        ];
-
-        return [
-            'ok' => true,
-            'data' => [
-                'bytes' => $response->body,   // НЕ сериализуется в JSON, используется AICLI для content:store
-                'hash' => $hash,
-                'ext' => $ext,
-                'mime' => $mime,
-                'width' => $width,
-                'height' => $height,
-                'size' => $response->size(),
-                'cached' => $cached,
-                'meta' => $meta,
-            ],
+    /** @return array<string, mixed> */
+    private function rateLimiterStats(): array
+    {
+        return $this->rateLimiter !== null ? $this->rateLimiter->stats() : [
+            'used' => 0,
+            'max' => $this->config->ratePerMin,
+            'window' => 60,
+            'remaining' => $this->config->ratePerMin,
+            'reset_in' => 0,
         ];
     }
 
-    /** @return array{0: HttpResponse, 1: bool} */
-    private function fetchWithCache(string $url): array
+    /** @return array<string, mixed> */
+    private function cacheStats(): array
     {
-        $cached = $this->cache->get($url);
-        if ($cached !== null) {
-            return [$cached, true];
-        }
-
-        $this->assertRateLimit($url);
-
-        try {
-            $response = $this->http->get($url);
-        } catch (UrlGuardException|HttpClientException $e) {
-            throw AinetException::wrap($e, ['url' => $url]);
-        }
-
-        if ($response->isSuccess() && !$response->truncated) {
-            $this->cache->put($url, $response);
-        }
-
-        return [$response, false];
-    }
-
-    private function assertRateLimit(string $url): void
-    {
-        if ($this->rateLimiter === null) {
-            return;
-        }
-        if ($this->rateLimiter->allow()) {
-            return;
-        }
-        $stats = $this->rateLimiter->stats();
-
-        throw new AinetException(
-            'Rate limit exceeded',
-            'Wait ' . $this->rateLimiter->waitSeconds() . 's (limit: ' . $stats['max'] . '/min)',
-            ['url' => $url, 'max' => $stats['max'], 'used' => $stats['used'], 'reset_in' => $stats['reset_in']],
-        );
-    }
-
-    /** @return array{0: int, 1: int}|null */
-    private function imageDimensions(string $bytes): ?array
-    {
-        $info = @getimagesizefromstring($bytes);
-        if ($info === false) {
-            return null;
-        }
-
-        return [(int) $info[0], (int) $info[1]];
-    }
-
-    private function extFromMime(string $mime): string
-    {
-        return match ($mime) {
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'image/gif' => 'gif',
-            'image/webp' => 'webp',
-            'image/svg+xml' => 'svg',
-            default => 'bin',
-        };
+        return $this->cache->stats();
     }
 
     /**
@@ -398,6 +222,6 @@ final class AinetFacade
      */
     private function error(string $message, string $hint = '', array $context = []): array
     {
-        return ['ok' => false, 'error' => $message, 'hint' => $hint, 'context' => $context];
+        return AinetResult::error($message, $hint, $context);
     }
 }
