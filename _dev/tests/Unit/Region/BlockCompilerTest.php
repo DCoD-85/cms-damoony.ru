@@ -4,11 +4,34 @@ declare(strict_types=1);
 
 namespace Damoony\Tests\Unit\Region;
 
+use Damoony\Tests\Support\GeneratedCodeRunner;
 use Damoony\UI\Region\BlockCompiler;
 use PHPUnit\Framework\TestCase;
 
 final class BlockCompilerTest extends TestCase
 {
+    public function testGeneratedBlockRendersRealHtml(): void
+    {
+        $html = $this->renderBlock([
+            ['type' => 'h2', 'content' => 'Title'],
+            ['type' => 'text', 'content' => 'Body'],
+            ['type' => 'link', 'url' => '/about', 'content' => 'About'],
+        ]);
+
+        self::assertStringContainsString('<h2>Title</h2>', $html);
+        self::assertStringContainsString('<p>Body</p>', $html);
+        self::assertStringContainsString('<a href="/about">About</a>', $html);
+    }
+
+    private function renderBlock(array $blocks): string
+    {
+        $class = 'blocksglobal_exec_' . bin2hex(random_bytes(4));
+        $php = new BlockCompiler()->compile('example_ru', $class, 'top', $blocks);
+        [, $html] = GeneratedCodeRunner::block($php, 'example_ru\\' . $class);
+
+        return $html;
+    }
+
     // === URL sanitization: link/button ===
 
     public function testLinkWithJavascriptSchemeIsNeutralized(): void

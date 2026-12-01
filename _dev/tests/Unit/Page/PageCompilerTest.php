@@ -4,11 +4,36 @@ declare(strict_types=1);
 
 namespace Damoony\Tests\Unit\Page;
 
+use Damoony\Tests\Support\GeneratedCodeRunner;
 use Damoony\UI\Page\PageCompiler;
 use PHPUnit\Framework\TestCase;
 
 final class PageCompilerTest extends TestCase
 {
+    public function testGeneratedPageRendersRealHtml(): void
+    {
+        $html = $this->renderPage([
+            ['type' => 'h1', 'content' => 'Title'],
+            ['type' => 'text', 'content' => 'Body'],
+            ['type' => 'img', 'content' => '/pic.png', 'alt' => 'Pic'],
+            ['type' => 'link', 'url' => '/about', 'content' => 'About'],
+        ]);
+
+        self::assertStringContainsString('<h1>Title</h1>', $html);
+        self::assertStringContainsString('<p>Body</p>', $html);
+        self::assertStringContainsString('<img src="/pic.png" alt="Pic" />', $html);
+        self::assertStringContainsString('<a href="/about">About</a>', $html);
+    }
+
+    private function renderPage(array $blocks): string
+    {
+        $class = 'algoritm_exec_' . bin2hex(random_bytes(4));
+        $php = new PageCompiler()->compile('example_ru\\www', $class, $blocks);
+        [, $html] = GeneratedCodeRunner::page($php, 'example_ru\\www\\' . $class);
+
+        return $html;
+    }
+
     // === URL sanitization: link/button ===
 
     public function testLinkWithJavascriptSchemeIsNeutralized(): void

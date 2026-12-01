@@ -4,11 +4,35 @@ declare(strict_types=1);
 
 namespace Damoony\Tests\Unit\UI;
 
+use Damoony\UI\Builder;
 use Damoony\UI\Codegen\BlockCodegen;
 use PHPUnit\Framework\TestCase;
 
 final class BlockCodegenTest extends TestCase
 {
+    public function testGeneratedInputsRenderRealHtml(): void
+    {
+        $types = [
+            'text' => '<div><div class="ui-field ui-field-text"><input class="ui-input" type="text" name="x" value="v" /></div></div>',
+            'email' => '<div><div class="ui-field ui-field-email"><input class="ui-input" type="email" name="x" value="v" /></div></div>',
+            'password' => '<div><div class="ui-field ui-field-password"><input class="ui-input" type="password" name="x" value="v" /></div></div>',
+            'hidden' => '<div><input type="hidden" name="x" value="v" /></div>',
+            'checkbox' => '<div><div class="ui-field ui-field-checkbox"><input class="ui-checkbox" type="checkbox" name="x" value="v" /></div></div>',
+        ];
+
+        foreach ($types as $type => $expected) {
+            $code = BlockCodegen::render([
+                ['type' => 'input', 'name' => 'x', 'input_type' => $type, 'value' => 'v'],
+            ], '$parent', '$ctx');
+
+            $parent = Builder::div();
+            $ctx = null;
+            eval('namespace Damoony\\UI; ' . $code);
+
+            self::assertSame($expected, $parent->release(), $type);
+        }
+    }
+
     public function testHeadingWithAttrs(): void
     {
         $code = BlockCodegen::render([
