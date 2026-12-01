@@ -9,15 +9,14 @@ use Damoony\Core\Security\Csrf;
 /**
  * Единственная точка сборки UI.
  *
- * el()   — голая ветка: тег + attrs + необязательная обёртка.
- * text() — лист.
- *
- * Все фабрики идут через branch(): обёртка вшита в элемент, дети добавляются
- * в элемент. Обёртка есть только у визуальных компонентов; технические узлы
- * (hidden, option, thead/tr/td, ul/li) остаются голыми — иначе ломается HTML.
+ * el()       — голая ветка: тег + attrs + необязательная обёртка.
+ * textNode() — лист Text.
+ * FormFields — фабрики полей (input/select/textarea/label/option).
  */
 final class Builder
 {
+    use FormFields;
+
     private static ?Csrf $csrf = null;
 
     /**
@@ -76,76 +75,6 @@ final class Builder
         $attrs = ['type' => $type] + self::classAttr(self::mergeClass('ui-btn', $class));
 
         return self::branch('button', self::fieldWrapper($type), $attrs, ...($text === '' ? [] : [$text]));
-    }
-
-    public static function hidden(string $name, string $value = ''): Element
-    {
-        return self::el('input', [
-            'type' => 'hidden',
-            'name' => $name,
-            'value' => $value,
-        ]);
-    }
-
-    public static function text(string $name, string $value = '', string $class = ''): Element
-    {
-        return self::inputField('text', $name, $value, $class);
-    }
-
-    public static function email(string $name, string $value = '', string $class = ''): Element
-    {
-        return self::inputField('email', $name, $value, $class);
-    }
-
-    public static function password(string $name, string $value = '', string $class = ''): Element
-    {
-        return self::inputField('password', $name, $value, $class);
-    }
-
-    public static function checkbox(
-        string $name,
-        string $value = '1',
-        bool $checked = false,
-        string $class = '',
-    ): Element {
-        $attrs = ['type' => 'checkbox', 'name' => $name, 'value' => $value]
-            + ($checked ? ['checked' => 'checked'] : [])
-            + self::classAttr(self::mergeClass('ui-checkbox', $class));
-
-        return self::branch('input', self::fieldWrapper('checkbox'), $attrs);
-    }
-
-    public static function select(string $name = '', string $class = ''): Element
-    {
-        $attrs = ($name !== '' ? ['name' => $name] : [])
-            + self::classAttr(self::mergeClass('ui-select', $class));
-
-        return self::branch('select', self::fieldWrapper('select'), $attrs);
-    }
-
-    public static function textarea(string $name = '', string $value = '', int $rows = 3, string $class = ''): Element
-    {
-        $attrs = ['rows' => (string) $rows]
-            + ($name !== '' ? ['name' => $name] : [])
-            + self::classAttr(self::mergeClass('ui-textarea', $class));
-
-        return self::branch('textarea', self::fieldWrapper('textarea'), $attrs, ...($value === '' ? [] : [$value]));
-    }
-
-    public static function label(string $text = '', string $for = '', string $class = ''): Element
-    {
-        $attrs = ($for !== '' ? ['for' => $for] : [])
-            + self::classAttr(self::mergeClass('ui-label', $class));
-
-        return self::branch('label', self::fieldWrapper('label'), $attrs, ...($text === '' ? [] : [$text]));
-    }
-
-    public static function option(string $value, string $text = '', bool $selected = false): Element
-    {
-        $attrs = ['value' => $value] + ($selected ? ['selected' => 'selected'] : []);
-
-        // option обязан быть прямым ребёнком select — без обёртки
-        return self::branch('option', null, $attrs, ...($text === '' ? [] : [$text]));
     }
 
     // ---- структурные теги (без обёртки) ----------------------------------
@@ -260,18 +189,6 @@ final class Builder
         }
 
         return $inside === [] ? $el : $el->append(...$inside);
-    }
-
-    /**
-     * Общий путь для текстовых input: type + name + value + ui-input.
-     */
-    private static function inputField(string $type, string $name, string $value, string $class): Element
-    {
-        $attrs = ['type' => $type, 'name' => $name]
-            + ($value !== '' ? ['value' => $value] : [])
-            + self::classAttr(self::mergeClass('ui-input', $class));
-
-        return self::branch('input', self::fieldWrapper($type), $attrs);
     }
 
     /**

@@ -64,6 +64,56 @@ final class BlockCodegenTest extends TestCase
         self::assertStringContainsString('Builder::td();', $code);
     }
 
+    public function testAllInputTypesUseExplicitFactories(): void
+    {
+        $types = [
+            'text' => 'text',
+            'search' => 'search',
+            'tel' => 'tel',
+            'url' => 'url',
+            'email' => 'email',
+            'password' => 'password',
+            'number' => 'number',
+            'range' => 'range',
+            'date' => 'date',
+            'time' => 'time',
+            'datetime-local' => 'datetimeLocal',
+            'month' => 'month',
+            'week' => 'week',
+            'color' => 'color',
+            'file' => 'file',
+            'checkbox' => 'checkbox',
+            'radio' => 'radio',
+            'hidden' => 'hidden',
+        ];
+
+        foreach ($types as $type => $method) {
+            $code = BlockCodegen::render([
+                ['type' => 'input', 'name' => 'x', 'input_type' => $type, 'value' => 'v'],
+            ], '$parent', '$ctx');
+
+            token_get_all('<?php ' . $code, TOKEN_PARSE);
+            self::assertStringContainsString('Builder::' . $method . '(', $code, $type);
+            self::assertStringNotContainsString('Builder::input', $code, $type);
+        }
+    }
+
+    public function testFileAndCheckboxAttrs(): void
+    {
+        $file = BlockCodegen::render([
+            ['type' => 'input', 'name' => 'avatar', 'input_type' => 'file', 'accept' => 'image/*', 'multiple' => true],
+        ], '$parent', '$ctx');
+        self::assertStringContainsString("Builder::file('avatar')", $file);
+        self::assertStringContainsString("->attrs()->add('accept', 'image/*')", $file);
+        self::assertStringContainsString("->attrs()->add('multiple', 'multiple')", $file);
+
+        $checkbox = BlockCodegen::render([
+            ['type' => 'input', 'name' => 'agree', 'input_type' => 'checkbox', 'checked' => true],
+        ], '$parent', '$ctx');
+        self::assertStringContainsString("Builder::checkbox('agree', '')", $checkbox);
+        self::assertStringContainsString("->attrs()->add('checked', 'checked')", $checkbox);
+    }
+
     public function testUnknownTypeIsSkipped(): void
     {
         self::assertSame('', BlockCodegen::render([['type' => 'unknown', 'content' => 'x']], '$parent', '$ctx'));

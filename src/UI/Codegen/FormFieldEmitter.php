@@ -105,10 +105,23 @@ final class FormFieldEmitter
 
         $method = match ($inputType) {
             'text' => 'text',
+            'search' => 'search',
+            'tel' => 'tel',
+            'url' => 'url',
             'email' => 'email',
             'password' => 'password',
-            'hidden' => 'hidden',
+            'number' => 'number',
+            'range' => 'range',
+            'date' => 'date',
+            'time' => 'time',
+            'datetime-local' => 'datetimeLocal',
+            'month' => 'month',
+            'week' => 'week',
+            'color' => 'color',
+            'file' => 'file',
             'checkbox' => 'checkbox',
+            'radio' => 'radio',
+            'hidden' => 'hidden',
             default => null,
         };
 
@@ -119,9 +132,24 @@ final class FormFieldEmitter
                 . "'name' => " . var_export($name, true) . ', '
                 . "'value' => " . var_export($value, true) . ', '
                 . "'class' => 'ui-input'], Builder::el('div', ['class' => " . $wrapper . "]));\n";
+        } elseif ($method === 'file') {
+            $code = $pad . $var . ' = Builder::file(' . var_export($name, true) . ");\n";
         } else {
             $code = $pad . $var . ' = Builder::' . $method . '('
                 . var_export($name, true) . ', ' . var_export($value, true) . ");\n";
+        }
+
+        foreach (['min', 'max', 'step', 'accept'] as $attr) {
+            $attrValue = $block[$attr] ?? '';
+            if (is_scalar($attrValue) && (string) $attrValue !== '') {
+                $code .= $pad . $var . '->attrs()->add(' . var_export($attr, true) . ', ' . var_export((string) $attrValue, true) . ");\n";
+            }
+        }
+        if (!empty($block['multiple'])) {
+            $code .= $pad . $var . "->attrs()->add('multiple', 'multiple');\n";
+        }
+        if (!empty($block['checked'])) {
+            $code .= $pad . $var . "->attrs()->add('checked', 'checked');\n";
         }
         if ($placeholder !== '') {
             $code .= $pad . $var . '->attrs()->add(\'placeholder\', ' . var_export($placeholder, true) . ");\n";

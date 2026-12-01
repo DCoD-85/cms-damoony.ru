@@ -153,8 +153,9 @@ $form->append(Builder::hidden('id', '1'));               // в <form>
 |---|---|
 | `form` | `div.ui-form` |
 | `table` | `div.ui-table` |
-| `text`, `email`, `password` | `div.ui-field.ui-field-<type>` |
-| `checkbox` | `div.ui-field.ui-field-checkbox` |
+| `text/search/tel/url/email/password/color` | `div.ui-field.ui-field-<type>` |
+| `number/range/date/time/datetimeLocal/month/week` | `div.ui-field.ui-field-<type>` |
+| `file/checkbox/radio` | `div.ui-field.ui-field-file` / `ui-field-checkbox` / `ui-field-radio` |
 | `button` | `div.ui-field.ui-field-<type>` — `submit`, `button`, `reset` |
 | `select`, `textarea`, `label` | `div.ui-field.ui-field-select` / `ui-field-textarea` / `ui-field-label` |
 | `hidden`, `option` | **нет** — технические узлы |
@@ -170,8 +171,24 @@ Builder::hidden('op', 'confirm');
 Builder::text('login', $login);
 Builder::email('email', $email);
 Builder::password('password');
+Builder::number('age', '18', '1', '120', '1');
+Builder::date('birthday', $birthday);
+Builder::color('theme', '#2563eb');
+Builder::file('avatar', 'image/*', multiple: true);
 Builder::checkbox('agree', '1', checked: true);
+Builder::radio('gender', 'm', checked: true);
 ```
+
+Сигнатуры:
+
+| Метод | Аргументы |
+|---|---|
+| `text/search/tel/url/email/password/color` | `name, value = '', class = ''` |
+| `date/time/datetimeLocal/month/week` | `name, value = '', min = '', max = '', class = ''` |
+| `number/range` | `name, value = '', min = '', max = '', step = '', class = ''` |
+| `file` | `name, accept = '', multiple = false, class = ''` |
+| `checkbox/radio` | `name, value = '1', checked = false, class = ''` |
+| `hidden` | `name, value = ''` |
 
 Аргументы — явные, без массива параметров; лишние атрибуты — через `attrs()`:
 
@@ -181,15 +198,8 @@ $email->attrs()->add('placeholder', 'you@example.com');
 $email->attrs()->add('required', 'required');
 ```
 
-Редкий тип без своей фабрики — `el` с обёрткой:
-
-```php
-Builder::el(
-    'input',
-    ['type' => 'color', 'name' => 'color', 'class' => 'ui-input'],
-    Builder::el('div', ['class' => 'ui-field ui-field-color']),
-);
-```
+`datetimeLocal` создаёт `type="datetime-local"` и обёртку `ui-field-datetime-local`.
+Для нестандартного типа — `el` с обёрткой.
 
 Обёртка настраивается через `wrapper()->attrs()`; заменить её — `wrapWith()`,
 но только пустым шеллом (`<div>` + attrs). Снять — `withoutWrapper()`,
