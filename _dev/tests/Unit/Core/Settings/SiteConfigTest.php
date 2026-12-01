@@ -5,33 +5,9 @@ declare(strict_types=1);
 namespace Damoony\Tests\Unit\Core\Settings;
 
 use Damoony\Core\Settings\SiteConfig;
-use Damoony\Core\Settings\UnknownProjectException;
-use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
-final class SiteConfigTest extends TestCase
+final class SiteConfigTest extends SiteConfigTestCase
 {
-    /** @return array<string, mixed> */
-    private static function validConfig(): array
-    {
-        return [
-            'domains_app' => [
-                'damoony.ru' => [
-                    'folder' => 'damoony.ru',
-                    'namespace' => 'damoony_ru',
-                    'mirrors' => [
-                        'damoony.ru' => ['available' => true],
-                        'damoonyserver.ru' => ['available' => true],
-                    ],
-                    'aliases' => [
-                        'www' => ['available' => true, 'langs' => ['ru', 'en']],
-                        'docs' => ['available' => false, 'langs' => ['ru']],
-                    ],
-                ],
-            ],
-        ];
-    }
-
     public function testParsesProject(): void
     {
         $site = SiteConfig::fromArray(self::validConfig());
@@ -42,15 +18,6 @@ final class SiteConfigTest extends TestCase
         self::assertSame('damoony.ru', $site->folder('damoony.ru'));
         self::assertSame('damoony_ru', $site->namespace('damoony.ru'));
         self::assertNull($site->project('nope.ru'));
-    }
-
-    public function testRequireProjectThrowsForUnknown(): void
-    {
-        $site = SiteConfig::fromArray(self::validConfig());
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('не найден в domains_app');
-        $site->requireProject('nope.ru');
     }
 
     public function testProjectDefaultsForOptionalFields(): void
@@ -92,48 +59,6 @@ final class SiteConfigTest extends TestCase
         self::assertSame('coffee', $project->alias('www')?->stubOr('maintenance'));
     }
 
-    public function testRejectsInvalidScheme(): void
-    {
-        $data = self::validConfig();
-        $data['domains_app']['damoony.ru']['scheme'] = 'Bad-Scheme';
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('scheme недопустим');
-        SiteConfig::fromArray($data);
-    }
-
-    public function testRejectsInvalidProjectLangs(): void
-    {
-        $data = self::validConfig();
-        $data['domains_app']['damoony.ru']['langs'] = ['ru', 'EN'];
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('недопустимый код языка');
-        SiteConfig::fromArray($data);
-    }
-
-    public function testRejectsInvalidStoragePrefix(): void
-    {
-        $data = self::validConfig();
-        $data['domains_app']['damoony.ru']['aliases_storage'] = [
-            'www' => ['db' => 'main', 'prefix' => 'bad-prefix'],
-        ];
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('prefix недопустим');
-        SiteConfig::fromArray($data);
-    }
-
-    public function testRejectsInvalidAliasStub(): void
-    {
-        $data = self::validConfig();
-        $data['domains_app']['damoony.ru']['aliases']['www']['stub'] = 'bad stub';
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('stub недопустим');
-        SiteConfig::fromArray($data);
-    }
-
     public function testResolveAcceptsProjectKey(): void
     {
         $site = SiteConfig::fromArray(self::validConfig());
@@ -149,15 +74,6 @@ final class SiteConfigTest extends TestCase
         self::assertSame('damoony.ru', $site->resolve('damoonyserver.ru')->key);
         self::assertSame('damoony.ru', $site->resolveFolder('damoonyserver.ru'));
         self::assertSame('damoony.ru', $site->resolveFolder('Damoonyserver.ru:443'));
-    }
-
-    public function testResolveThrowsForUnknown(): void
-    {
-        $site = SiteConfig::fromArray(self::validConfig());
-
-        $this->expectException(UnknownProjectException::class);
-        $this->expectExceptionMessage('не найден в domains_app');
-        $site->resolve('nope.ru');
     }
 
     public function testAliasesBelongToProject(): void
@@ -237,78 +153,6 @@ final class SiteConfigTest extends TestCase
         self::assertTrue(SiteConfig::isValidHost('187.188.1.1'));
     }
 
-    public function testRejectsLegacyTopLevelAlliases(): void
-    {
-        $data = self::validConfig();
-        $data['alliases'] = ['damoony.ru' => ['www' => ['available' => true]]];
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('устаревший ключ alliases');
-        SiteConfig::fromArray($data);
-    }
-
-    public function testRejectsDuplicateHostBetweenProjects(): void
-    {
-        $data = self::validConfig();
-        $data['domains_app']['admin'] = [
-            'folder' => 'admin',
-            'namespace' => 'admin',
-            'mirrors' => ['damoony.ru' => ['available' => true]],
-        ];
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('уже принадлежит проекту');
-        SiteConfig::fromArray($data);
-    }
-
-    public function testRejectsFolderTraversal(): void
-    {
-        $data = self::validConfig();
-        $data['domains_app']['damoony.ru']['folder'] = '../etc';
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('folder недопустим');
-        SiteConfig::fromArray($data);
-    }
-
-    public function testRejectsAbsoluteFolder(): void
-    {
-        $data = self::validConfig();
-        $data['domains_app']['damoony.ru']['folder'] = '/app/damoony.ru';
-
-        $this->expectException(RuntimeException::class);
-        SiteConfig::fromArray($data);
-    }
-
-    public function testRejectsMissingNamespace(): void
-    {
-        $data = self::validConfig();
-        unset($data['domains_app']['damoony.ru']['namespace']);
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('namespace недопустим');
-        SiteConfig::fromArray($data);
-    }
-
-    public function testRejectsInvalidNamespace(): void
-    {
-        $data = self::validConfig();
-        $data['domains_app']['damoony.ru']['namespace'] = 'Damoony-Ru';
-
-        $this->expectException(RuntimeException::class);
-        SiteConfig::fromArray($data);
-    }
-
-    public function testRejectsHostWithoutTld(): void
-    {
-        $data = self::validConfig();
-        $data['domains_app']['damoony.ru']['mirrors']['admin'] = ['available' => true];
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('недопустимый хост');
-        SiteConfig::fromArray($data);
-    }
-
     public function testAllowsEmptyDomainsApp(): void
     {
         $site = SiteConfig::fromArray(['domains_app' => []]);
@@ -316,44 +160,6 @@ final class SiteConfigTest extends TestCase
         self::assertSame([], $site->projectKeys());
         self::assertSame([], $site->hostMap());
         self::assertNull($site->projectByHost('any.ru'));
-    }
-
-    public function testRejectsMissingDomainsApp(): void
-    {
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('отсутствует domains_app');
-        SiteConfig::fromArray([]);
-    }
-
-    public function testRejectsOldSchema(): void
-    {
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('domains_app');
-        SiteConfig::fromArray([
-            'domains_real' => ['example.ru' => 'example.ru'],
-            'domains_mirrors' => ['example.ru' => 'example.ru'],
-        ]);
-    }
-
-    public function testRejectsInvalidJson(): void
-    {
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('некорректный JSON');
-        SiteConfig::fromJson('{not json');
-    }
-
-    public function testRejectsTrailingCommaJson(): void
-    {
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('некорректный JSON');
-        SiteConfig::fromJson('{"domains_app": {"a.ru": {}},}');
-    }
-
-    public function testFromFileThrowsWhenMissing(): void
-    {
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('не найден');
-        SiteConfig::fromFile(__DIR__ . '/does-not-exist.config');
     }
 
     public function testServiceKeysAreIgnored(): void
