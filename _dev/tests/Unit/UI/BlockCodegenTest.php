@@ -17,7 +17,7 @@ final class BlockCodegenTest extends TestCase
             'email' => '<div><div class="ui-field ui-field-email"><input class="ui-input" type="email" name="x" value="v" /></div></div>',
             'password' => '<div><div class="ui-field ui-field-password"><input class="ui-input" type="password" name="x" value="v" /></div></div>',
             'hidden' => '<div><input type="hidden" name="x" value="v" /></div>',
-            'checkbox' => '<div><div class="ui-field ui-field-checkbox"><input class="ui-checkbox" type="checkbox" name="x" value="v" /></div></div>',
+            'checkbox' => '<div><div class="ui-field ui-field-checkbox"><input type="checkbox" name="x" value="v" /></div></div>',
         ];
 
         foreach ($types as $type => $expected) {

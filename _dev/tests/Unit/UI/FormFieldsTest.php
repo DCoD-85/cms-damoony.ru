@@ -82,7 +82,6 @@ final class FormFieldsTest extends TestCase
             self::assertSame($method, $input->attrs()->get('type'));
             self::assertSame('yes', $input->attrs()->get('value'));
             self::assertSame('checked', $input->attrs()->get('checked'));
-            self::assertContains('ui-' . $method, $input->attrs()->classes());
             self::assertSame('ui-field ui-field-' . $method, $this->wrapperClasses($input));
         }
     }

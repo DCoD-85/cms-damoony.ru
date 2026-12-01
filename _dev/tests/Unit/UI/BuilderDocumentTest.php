@@ -55,7 +55,7 @@ final class BuilderDocumentTest extends TestCase
             Builder::hidden('csrf')->release(),
         );
         self::assertSame(
-            '<div class="ui-field ui-field-checkbox"><input class="ui-checkbox" type="checkbox" name="agree" value="1" checked="checked" /></div>',
+            '<div class="ui-field ui-field-checkbox"><input type="checkbox" name="agree" value="1" checked="checked" /></div>',
             Builder::checkbox('agree', checked: true)->release(),
         );
     }

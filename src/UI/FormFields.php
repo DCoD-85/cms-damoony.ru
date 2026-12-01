@@ -208,7 +208,7 @@ trait FormFields
     ): Element {
         $attrs = ['type' => $type, 'name' => $name, 'value' => $value]
             + ($checked ? ['checked' => 'checked'] : [])
-            + self::classAttr(self::mergeClass('ui-' . $type, $class));
+            + self::classAttr($class);
 
         return self::branch('input', self::fieldWrapper($type), $attrs);
     }

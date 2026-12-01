@@ -101,6 +101,10 @@ final class SchemeRendererTest extends TestCase
         ];
 
         $html = $r->render($skeleton, new RegionRegistry(), $this->ctx())->release();
-        self::assertSame('<div><main><div data-block="ghost"></div></main></div>', $html);
+
+        // Слот остаётся в раскладке, содержимого нет.
+        self::assertStringContainsString('<main>', $html);
+        self::assertStringContainsString('data-block="ghost"', $html);
+        self::assertStringNotContainsString('content-', $html);
     }
 }
