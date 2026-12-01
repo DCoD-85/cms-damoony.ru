@@ -80,7 +80,7 @@ final class RegionLoader
             // Источник истины — .blockslocal/{item}/{item}.rules.json (FillerState).
             $isFillerEnabled = $this->fillerState->isEnabled($domain->real, $domain->allias, $item);
 
-            if ($baseFile !== null) {
+            if ($baseFile !== null && $this->isGlobalEnabled($domainBlock, $item)) {
                 $baseClass = $namespace . '\\blocksglobal_' . $item;
                 if (!class_exists($baseClass, false)) {
                     require_once $baseFile;
@@ -118,5 +118,26 @@ final class RegionLoader
         }
 
         return $registry;
+    }
+
+    /**
+     * rules.json глобального блока: отсутствующий/битый файл = enabled.
+     */
+    private function isGlobalEnabled(string $blockDir, string $name): bool
+    {
+        $rules = $blockDir . '/' . $name . '.rules.json';
+        if (!is_file($rules)) {
+            return true;
+        }
+        $raw = @file_get_contents($rules);
+        if ($raw === false || $raw === '') {
+            return true;
+        }
+        $data = json_decode($raw, true);
+        if (!is_array($data) || !array_key_exists('enabled', $data)) {
+            return true;
+        }
+
+        return (bool) $data['enabled'];
     }
 }
