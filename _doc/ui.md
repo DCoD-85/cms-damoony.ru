@@ -199,6 +199,7 @@ $email->attrs()->add('required', 'required');
 ```
 
 `datetimeLocal` создаёт `type="datetime-local"` и обёртку `ui-field-datetime-local`.
+`checkbox`/`radio` — составные: `div.ui-field-* > span > input` и `span` с текстом.
 Для нестандартного типа — `el` с обёрткой.
 
 Обёртка настраивается через `wrapper()->attrs()`; заменить её — `wrapWith()`,

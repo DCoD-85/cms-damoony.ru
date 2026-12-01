@@ -144,8 +144,9 @@ trait FormFields
         string $value = '1',
         bool $checked = false,
         string $class = '',
+        string $text = '',
     ): Element {
-        return self::toggle('checkbox', $name, $value, $checked, $class);
+        return self::toggle('checkbox', $name, $value, $checked, $class, $text);
     }
 
     public static function radio(
@@ -153,8 +154,9 @@ trait FormFields
         string $value = '1',
         bool $checked = false,
         string $class = '',
+        string $text = '',
     ): Element {
-        return self::toggle('radio', $name, $value, $checked, $class);
+        return self::toggle('radio', $name, $value, $checked, $class, $text);
     }
 
     public static function select(string $name = '', string $class = ''): Element
@@ -205,12 +207,24 @@ trait FormFields
         string $value,
         bool $checked,
         string $class,
+        string $text,
     ): Element {
         $attrs = ['type' => $type, 'name' => $name, 'value' => $value]
             + ($checked ? ['checked' => 'checked'] : [])
+            + ($text !== '' ? ['aria-label' => $text] : [])
             + self::classAttr($class);
 
-        return self::branch('input', self::fieldWrapper($type), $attrs);
+        $input = self::el('input', $attrs);
+        $label = self::el('span');
+        if ($text !== '') {
+            $label->append($text);
+        }
+
+        return self::el('div', ['class' => self::fieldWrapper($type)])
+            ->append(
+                self::el('span')->append($input),
+                $label,
+            );
     }
 
     private static function withLimits(Element $input, string $min, string $max, string $step = ''): Element

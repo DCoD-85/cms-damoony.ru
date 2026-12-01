@@ -77,13 +77,28 @@ final class FormFieldsTest extends TestCase
     public function testCheckboxAndRadio(): void
     {
         foreach (['checkbox', 'radio'] as $method) {
-            $input = Builder::$method('field', 'yes', true);
+            $wrapper = Builder::$method('field', 'yes', true);
+            $input = $wrapper->findByTag('input');
 
+            self::assertNotNull($input);
             self::assertSame($method, $input->attrs()->get('type'));
             self::assertSame('yes', $input->attrs()->get('value'));
             self::assertSame('checked', $input->attrs()->get('checked'));
-            self::assertSame('ui-field ui-field-' . $method, $this->wrapperClasses($input));
+            self::assertSame('ui-field ui-field-' . $method, $this->wrapperClasses($wrapper));
+            self::assertCount(2, $wrapper->children());
         }
+    }
+
+    public function testCheckboxWithText(): void
+    {
+        $wrapper = Builder::checkbox('agree', '1', false, text: 'Согласен');
+
+        self::assertSame(
+            '<div class="ui-field ui-field-checkbox">'
+            . '<span><input type="checkbox" name="agree" value="1" aria-label="Согласен" /></span>'
+            . '<span>Согласен</span></div>',
+            $wrapper->release(),
+        );
     }
 
     public function testHiddenHasNoWrapper(): void
@@ -96,8 +111,8 @@ final class FormFieldsTest extends TestCase
 
     private function wrapperClasses(Element $input): string
     {
-        $wrapper = $input->wrapper();
+        $wrapper = $input->wrapper() ?? $input;
 
-        return $wrapper === null ? '' : implode(' ', $wrapper->attrs()->classes());
+        return implode(' ', $wrapper->attrs()->classes());
     }
 }

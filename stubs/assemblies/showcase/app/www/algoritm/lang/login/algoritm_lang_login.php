@@ -61,14 +61,15 @@ final class algoritm_lang_login extends Page
         $passInput->attrs()->add('placeholder', $this->context->lang('auth.password'));
         $form->append($passInput);
 
-        $rememberInput = Builder::checkbox('remember', '1', $remember);
-        $rememberInput->attrs()->add('id', 'remember');
-        $form->append(
-            Builder::div('auth-remember')->append(
-                $rememberInput,
-                Builder::label($this->context->lang('auth.remember'), 'remember', 'auth-remember__label'),
-            ),
+        $rememberInput = Builder::checkbox(
+            'remember',
+            '1',
+            $remember,
+            text: $this->context->lang('auth.remember'),
         );
+        $rememberInput->attrs()->classAdd('auth-remember');
+        $rememberInput->findByTag('input')?->attrs()->add('id', 'remember');
+        $form->append($rememberInput);
 
         $form->append(Builder::button($this->context->lang('auth.submit')));
 
