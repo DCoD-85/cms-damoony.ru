@@ -92,37 +92,7 @@ final class Scaffolder
      */
     public function skin(string $folder, string $alias, string $name = 'default'): array
     {
-        $skinDir = $this->paths->media($folder, $alias) . '/skin/' . $name;
-
-        if (Fs::isDir($skinDir)) {
-            return [];
-        }
-
-        Fs::mkdir($skinDir . '/css');
-        Fs::mkdir($skinDir . '/js');
-        Fs::mkdir($skinDir . '/img');
-
-        $created = [];
-
-        // Контракт скина: базовые файлы + по файлу на слот схемы,
-        // чтобы схема не ссылалась на несуществующие CSS.
-        foreach (['main', 'blocks', 'components', 'mobile'] as $base) {
-            $created[] = $this->write($skinDir . '/css/' . $base . '.css', "/* Skin: {$name} — {$base} */\n");
-        }
-        foreach (self::SLOTS as $slot) {
-            $created[] = $this->write($skinDir . '/css/' . $slot . '.css', "/* Skin: {$name} — {$slot} */\n");
-        }
-
-        $created[] = $this->write($skinDir . '/js/main.js', "// Skin: {$name}\n");
-        $created[] = $this->write(
-            $skinDir . '/skin.json',
-            json_encode(
-                ['name' => $name, 'version' => '1.0', 'created_at' => gmdate('Y-m-d\TH:i:s\Z')],
-                JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE,
-            ) . "\n",
-        );
-
-        return $created;
+        return new SkinScaffolder($this->paths, self::SLOTS)->skin($folder, $alias, $name);
     }
 
     /**

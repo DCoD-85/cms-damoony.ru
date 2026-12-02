@@ -72,6 +72,8 @@ php bin/cli.php domain:list
 | `filler:list/new/write/toggle` | локальные блоки алиаса |
 | `skin:list/new/edit/remove` | скины алиаса |
 
+`skin:new` создаёт CSS из базовых шаблонов `stubs/skins/base/css/`, а не пустые заглушки. Шаблоны: `main`, `blocks`, `components`, `mobile` и по файлу на слот схемы.
+
 ## БД
 
 | Команда | Назначение |
