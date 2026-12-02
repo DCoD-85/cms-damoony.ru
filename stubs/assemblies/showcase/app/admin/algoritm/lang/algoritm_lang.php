@@ -16,8 +16,16 @@ final class algoritm_lang extends Page
 {
     protected function content(): Node|Response|null
     {
+        $domain = $this->context->domain->domain;
+        $alias = $this->context->domain->allias;
+        if ($alias !== '' && str_starts_with($domain, $alias . '.')) {
+            $domain = substr($domain, strlen($alias) + 1);
+        }
         $lang = $this->context->domain->language;
-        $domain = $this->context->domain->real;
+        $segment = explode('/', trim($this->context->request->path, '/'))[0] ?? '';
+        if (in_array($segment, $this->context->domain->supportedLanguages, true)) {
+            $lang = $segment;
+        }
         $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
         $personaBase = $scheme . '://persona.' . $domain;
 
