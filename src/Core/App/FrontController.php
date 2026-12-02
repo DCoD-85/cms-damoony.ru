@@ -251,6 +251,9 @@ final class FrontController
             'i18n' => $translator,
             'session_id' => $sessionId,
             'session' => $session,
+            'clock' => $this->container->has(\Damoony\Core\Time\Clock::class)
+                ? $this->container->get(\Damoony\Core\Time\Clock::class)
+                : new \Damoony\Core\Time\SystemClock(),
             'url' => $urlBuilder,
             'routing' => $requestContext,
             'flash' => $flash,

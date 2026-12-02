@@ -84,6 +84,10 @@ final class PageHandler implements PageHandlerInterface
             return ErrorPage::serverError($domain->language, $this->debugDetail('Page class does not implement PageInterface'));
         }
 
+        $apiDenied = new ApiAccessGuard()->check($context, $match->pathRel);
+        if ($apiDenied !== null) {
+            return $apiDenied;
+        }
         // Глобальная проверка CSRF для всех POST-запросов.
         // Страница может отключить её в своих rules.json: "csrf": false (например, install по токену).
         if ($context->request->isPost() && !$this->csrfDisabled($file)) {
