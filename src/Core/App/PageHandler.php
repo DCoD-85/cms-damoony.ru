@@ -84,7 +84,7 @@ final class PageHandler implements PageHandlerInterface
             return ErrorPage::serverError($domain->language, $this->debugDetail('Page class does not implement PageInterface'));
         }
 
-        $apiDenied = new ApiAccessGuard()->check($context, $match->pathRel);
+        $apiDenied = new AccessGuard()->check($context, $match->pathRel);
         if ($apiDenied !== null) {
             return $apiDenied;
         }
