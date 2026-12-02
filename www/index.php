@@ -19,6 +19,8 @@ use Damoony\Core\Settings\ObservabilityConfig;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+date_default_timezone_set('UTC');
+
 $requestId = RequestId::initFromGlobals();
 header('X-Request-Id: ' . $requestId);
 

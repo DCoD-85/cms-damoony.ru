@@ -18,6 +18,8 @@ use Damoony\Data\Db\Connection;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+date_default_timezone_set('UTC');
+
 $root = dirname(__DIR__);
 $command = (string) ($_SERVER['argv'][1] ?? 'help');
 

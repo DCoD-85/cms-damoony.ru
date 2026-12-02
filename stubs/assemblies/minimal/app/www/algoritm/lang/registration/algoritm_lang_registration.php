@@ -4,9 +4,7 @@ namespace {{namespace}}\www;
 use Damoony\Core\Http\Response;
 use Damoony\Core\Flash;
 use Damoony\Core\Security\Csrf;
-use Damoony\Core\Settings\SiteConfig;
 use Damoony\Data\Db\Connection;
-use Damoony\Data\Db\DataProvider\UserProvider;
 use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
@@ -50,11 +48,7 @@ final class algoritm_lang_registration extends Page
             }
 
             $db = $this->context->service('db');
-            $siteConfig = $this->context->service('site_config');
             if ($errors === [] && $db instanceof Connection) {
-                $project = $siteConfig instanceof SiteConfig
-                    ? $siteConfig->project($this->context->domain->real)
-                    : null;
                 $prefix = $project?->storagePrefix($this->context->domain->allias) ?? '';
 
                 $provider = new UserProvider($db, $prefix, $this->context->domain->real, $this->context->domain->allias);

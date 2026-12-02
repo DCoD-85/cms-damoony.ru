@@ -8,7 +8,7 @@ use Damoony\Cli\CommandInterface;
 use Damoony\Cli\Context;
 use Damoony\Cli\Result;
 use Damoony\Data\Db\Connection;
-use Damoony\Data\Db\DataProvider\UserProvider;
+use Damoony\Data\Db\DataProvider\GlobalUserProvider;
 use Throwable;
 
 /**
@@ -71,7 +71,7 @@ final class UserNewCommand implements CommandInterface
         }
 
         // Таблица users глобальная: префикс алиаса не применяется.
-        $provider = new UserProvider($this->db, '', 'local', 'www');
+        $provider = new GlobalUserProvider($this->db, '', 'local', 'www');
 
         if ($context->isDryRun()) {
             $exists = $provider->exists($login);

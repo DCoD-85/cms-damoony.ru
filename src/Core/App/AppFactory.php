@@ -21,6 +21,8 @@ use Damoony\Core\Routing\RulesMatcher;
 use Damoony\Core\Security\Csrf;
 use Damoony\Core\Session\NativeSession;
 use Damoony\Core\Settings\SiteConfig;
+use Damoony\Core\Time\Clock;
+use Damoony\Core\Time\SystemClock;
 use Damoony\Data\Admin\AdminAuthRepository;
 use Damoony\Data\Admin\AdminAuthService;
 use Damoony\Data\Auth\AuthInterface;
@@ -48,6 +50,7 @@ final class AppFactory
         $container->setInstance(Env::class, $env);
         $container->setInstance(Config::class, $config);
         $container->setInstance(SiteConfig::class, $siteConfig);
+        $container->setInstance(Clock::class, new SystemClock());
         $container->setInstance(AdminAccess::class, AdminAccess::fromConfig($config));
 
         ErrorPage::bootstrap(
