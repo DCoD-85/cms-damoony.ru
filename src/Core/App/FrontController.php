@@ -238,7 +238,7 @@ final class FrontController
         if ($db instanceof Connection) {
             $persona = new PersonaRepository($db);
             if ($session instanceof \Damoony\Core\Session\SessionInterface) {
-                $personaAuth = new PersonaAuth($session, $persona);
+                $personaAuth = new PersonaAuth($session, $persona, $db);
                 new PersonaBridge($db, $session, $persona)->sync($domain->allias);
             }
         }

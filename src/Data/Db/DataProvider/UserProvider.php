@@ -40,6 +40,19 @@ class UserProvider extends AbstractProvider
     /**
      * @return array<string, mixed>|array{}
      */
+    public function by_email(string $email): array
+    {
+        $row = $this->query(
+            'SELECT * FROM ' . $this->physicalTable() . ' WHERE email = :email LIMIT 1',
+            ['email' => $email],
+        )->fetch();
+
+        return $row === false ? [] : $row;
+    }
+
+    /**
+     * @return array<string, mixed>|array{}
+     */
     public function by_id(int $id): array
     {
         $row = $this->query(
