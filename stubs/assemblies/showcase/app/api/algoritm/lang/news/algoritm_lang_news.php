@@ -6,7 +6,7 @@ use Damoony\UI\Page\Page;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
 
-final class algoritm_news extends Page
+final class algoritm_lang_news extends Page
 {
     protected function content(): Node|Response|null
     {

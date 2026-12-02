@@ -27,7 +27,7 @@ final class ApiAccessGuard
         }
 
         $path = trim($pathRel, '/');
-        if ($path === 'health' || str_starts_with($path, 'health/')) {
+        if (preg_match('~(^|/)health$~', $path) === 1) {
             return null;
         }
 

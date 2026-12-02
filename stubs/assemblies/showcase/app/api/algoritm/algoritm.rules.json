@@ -1,1 +1,1 @@
-{"available": {"": "^$", "health": "^health$", "news": "^news$"}, "auth": false}
+{"available": {"": "^$", "lang": "^([a-z]{2})$"}, "auth": false}

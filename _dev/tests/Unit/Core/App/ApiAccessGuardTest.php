@@ -57,6 +57,7 @@ final class ApiAccessGuardTest extends TestCase
     public function testHealthIsPublic(): void
     {
         self::assertNull(new ApiAccessGuard()->check($this->context(false, 0), 'health'));
+        self::assertNull(new ApiAccessGuard()->check($this->context(false, 0), 'lang/health'));
     }
 
     public function testExpiredTrialGets402(): void
