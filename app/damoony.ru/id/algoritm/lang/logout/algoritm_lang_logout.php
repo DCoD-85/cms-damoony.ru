@@ -14,10 +14,6 @@ final class algoritm_lang_logout extends Page
             $auth->logout();
         }
 
-        $personaAuth = $this->context->service('persona_auth');
-        if ($personaAuth instanceof \Damoony\Data\Persona\PersonaAuth) {
-            $personaAuth->logout();
-        }
         return Response::redirect('/' . $this->context->domain->language . '/');
     }
 }
