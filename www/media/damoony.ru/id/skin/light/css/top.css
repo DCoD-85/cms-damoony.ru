@@ -6,38 +6,17 @@
     backdrop-filter: blur(6px);
 }
 
-.dt_top .dt_inner {
-    flex-direction: row;
+.dt_top .dt_top_nav {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 24px;
+    gap: 12px 24px;
 }
 
-.dt_auth_menu {
+.dt_top .dt_auth_menu {
     margin-left: auto;
 }
 
-.dt_switchers {
-    margin-top: 0;
-}
-
-.dt_lang_switcher {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.dt_lang_switcher .dt_label {
-    color: var(--muted);
-}
-
-.dt_lang_switcher a {
-    color: var(--muted);
-    text-decoration: none;
-    padding: 2px 4px;
-    border-radius: 4px;
-}
-
-.dt_lang_switcher a:hover,
-.dt_lang_switcher a.active {
-    color: var(--accent);
+.dt_top .dt_switchers {
+    margin-top: 12px;
 }
