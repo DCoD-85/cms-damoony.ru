@@ -12,7 +12,7 @@ use Damoony\UI\Region\RegionContext;
  */
 final class IdRedirect
 {
-    public static function to(RegionContext $context, string $path, bool $preserveReturn = false): Response
+    public static function base(RegionContext $context): string
     {
         $host = $context->domain->domain;
         $alias = $context->domain->allias;
@@ -21,8 +21,14 @@ final class IdRedirect
         }
 
         $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+
+        return $scheme . '://id.' . $host;
+    }
+
+    public static function to(RegionContext $context, string $path, bool $preserveReturn = false): Response
+    {
         $lang = $context->domain->language;
-        $url = $scheme . '://id.' . $host . '/' . $lang . $path;
+        $url = self::base($context) . '/' . $lang . $path;
 
         if ($preserveReturn) {
             $return = $context->request->query['return'] ?? null;
