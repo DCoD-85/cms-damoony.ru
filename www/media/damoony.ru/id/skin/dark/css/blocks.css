@@ -15,6 +15,17 @@
     text-decoration: none;
 }
 
+.dt_menu a.active,
+.dt_main_menu a.active {
+    background: var(--accent-weak);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.dt_logo a {
+    color: var(--accent);
+}
+
 .dt_menu a:hover,
 .dt_main_menu a:hover,
 .dt_auth_menu a:hover {

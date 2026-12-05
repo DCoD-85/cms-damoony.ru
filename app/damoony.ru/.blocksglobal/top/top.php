@@ -60,7 +60,7 @@ final class blocksglobal_top implements RegionInterface
         $nav = Builder::div('dt_top_nav');
 
         $logo = Builder::div('dt_logo');
-        $logo->append(Builder::a('/' . $currentLang . '/')->content($context->lang('name')));
+        $logo->append(Builder::a('/' . $currentLang . '/')->content($alias === 'id' ? 'Damoony ID' : $context->lang('name')));
         $nav->append($logo);
 
         $mainMenu = Builder::ul('dt_main_menu');
@@ -69,9 +69,11 @@ final class blocksglobal_top implements RegionInterface
                 continue;
             }
             $label = $projectAlias === 'www' ? 'Damoony' : ucfirst($projectAlias);
-            $mainMenu->append(Builder::li()->append(
-                Builder::a($scheme . '://' . $projectAlias . '.' . $host . '/' . $currentLang . '/')->content($label),
-            ));
+            $link = Builder::a($scheme . '://' . $projectAlias . '.' . $host . '/' . $currentLang . '/')->content($label);
+            if ($projectAlias === $alias) {
+                $link->attrs()->classAdd('active');
+            }
+            $mainMenu->append(Builder::li()->append($link));
         }
         $nav->append($mainMenu);
 

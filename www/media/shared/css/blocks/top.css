@@ -15,6 +15,19 @@
     padding-bottom: 12px;
 }
 
+.dt_top > [data-block] {
+    padding: 16px 20px;
+}
+
+.dt_top .dt_logo a {
+    text-decoration: none;
+}
+
+.dt_top .dt_main_menu a.active {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
 .dt_top .dt_logo {
     font-size: 1.35rem;
     font-weight: 700;

@@ -6,6 +6,10 @@
     top: 92px;
 }
 
+.dt_left > [data-block] {
+    padding: 12px;
+}
+
 .dt_left .dt_menu {
     list-style: none;
     padding: 0;
@@ -18,6 +22,10 @@
 .dt_left .dt_menu a {
     display: block;
     padding: 6px 8px;
+}
+
+.dt_left .dt_menu a.active {
+    font-weight: 700;
 }
 
 @media (max-width: 900px) {

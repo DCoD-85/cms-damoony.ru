@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace damoony_ru;
 
+use Damoony\Core\App\IdRedirect;
 use Damoony\Data\Auth\AuthInterface;
 use Damoony\UI\Builder;
 use Damoony\UI\Node;
@@ -35,15 +36,19 @@ final class blocksglobal_left implements RegionInterface
             if (!$authenticated) {
                 return Builder::div('dt_inner');
             }
-            $menu->append(Builder::li()->append(
-                Builder::a('/' . $lang . '/profile/')->content($context->lang('profile.title')),
-            ));
-            $menu->append(Builder::li()->append(
-                Builder::a('/' . $lang . '/security/')->content($context->lang('menu.security')),
-            ));
-            $menu->append(Builder::li()->append(
-                Builder::a('/' . $lang . '/projects/')->content($context->lang('menu.projects')),
-            ));
+            $base = IdRedirect::base($context);
+            $path = $context->request->path;
+            foreach ([
+                ['profile', 'profile.title'],
+                ['security', 'menu.security'],
+                ['projects', 'menu.projects'],
+            ] as [$slug, $labelKey]) {
+                $link = Builder::a($base . '/' . $lang . '/' . $slug . '/')->content($context->lang($labelKey));
+                if (str_contains($path, '/' . $slug . '/')) {
+                    $link->attrs()->classAdd('active');
+                }
+                $menu->append(Builder::li()->append($link));
+            }
         } else {
             $menu->append(Builder::li()->append(
                 Builder::a('/' . $lang . '/')->content($context->lang('menu.home')),

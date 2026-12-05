@@ -155,6 +155,7 @@
     "site.profile.logged_as": "Logged in as: {login}",
     "site.profile.logout": "Logout",
     "site.profile.title": "Profile",
+    "site.profile.login": "Login",
     "site.profile.email": "E-mail",
     "site.profile.status": "Status",
     "site.profile.created": "Created",

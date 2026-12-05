@@ -4,6 +4,51 @@
     min-height: 320px;
 }
 
+.dt_center > [data-block] {
+    padding: 20px;
+}
+
+.dt_page {
+    max-width: 760px;
+}
+
+.dt_page_lead {
+    margin: 0 0 18px;
+}
+
+.dt_profile {
+    display: grid;
+    gap: 1px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.dt_profile_row {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 16px;
+    padding: 12px 16px;
+}
+
+.dt_profile_label {
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.dt_profile_value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .dt_profile_row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+}
+
 .dt_center h1 {
     font-size: 1.7rem;
     line-height: 1.25;

@@ -3,6 +3,10 @@
     grid-area: footer;
 }
 
+.dt_footer > [data-block] {
+    padding: 14px 20px;
+}
+
 .dt_footer .dt_footer_inner {
     flex-direction: row;
     align-items: center;
