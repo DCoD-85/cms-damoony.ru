@@ -1,0 +1,39 @@
+/* id dark: цвета UI-элементов и auth. */
+.ui-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.ui-input,
+.ui-textarea,
+.ui-select {
+    background: var(--panel);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.ui-input:focus,
+.ui-textarea:focus,
+.ui-select:focus {
+    border-color: var(--accent);
+    outline-color: var(--accent-weak);
+}
+
+.ui-label,
+.ui-link {
+    color: var(--text);
+}
+
+.ui-error {
+    background: #fdecec;
+    color: #9b1c1c;
+}
+
+.auth-box {
+    max-width: 420px;
+}
+
+.auth-box p {
+    margin: 12px 0 0;
+}

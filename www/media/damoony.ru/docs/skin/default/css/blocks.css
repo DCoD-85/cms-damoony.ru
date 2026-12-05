@@ -1,1 +1,34 @@
-/* Skin: default — blocks */
+/* id dark: цвета панелей и меню. */
+.dt_top,
+.dt_left,
+.dt_center,
+.dt_footer {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.dt_menu a,
+.dt_main_menu a,
+.dt_auth_menu a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.dt_menu a.active,
+.dt_main_menu a.active {
+    background: var(--accent-weak);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.dt_logo a {
+    color: var(--accent);
+}
+
+.dt_menu a:hover,
+.dt_main_menu a:hover,
+.dt_auth_menu a:hover {
+    background: var(--accent-weak);
+    color: var(--accent);
+}

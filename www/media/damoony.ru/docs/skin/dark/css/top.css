@@ -1,0 +1,16 @@
+/* id dark: цвета шапки. */
+.dt_top {
+    border-color: var(--border);
+}
+
+.dt_lang_switcher a,
+.dt_skin_switcher a {
+    color: var(--muted);
+}
+
+.dt_lang_switcher a:hover,
+.dt_skin_switcher a:hover,
+.dt_lang_switcher a.active,
+.dt_skin_switcher a.active {
+    color: var(--accent);
+}

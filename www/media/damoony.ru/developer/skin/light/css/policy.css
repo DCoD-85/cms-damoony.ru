@@ -1,0 +1,50 @@
+/* id dark: цвета cookie. */
+.cookie-banner {
+    background: #444;
+    color: #eee;
+    border: 1px solid #555;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.cookie-text a {
+    color: #6cb4ee;
+    text-decoration: underline;
+}
+
+.cookie-text a:hover {
+    color: #90c8f4;
+}
+
+.cookie-buttons button {
+    border: none;
+    border-radius: 4px;
+    transition: background 0.15s ease;
+}
+
+.btn-accept {
+    background: #4a90e2;
+    color: #fff;
+}
+
+.btn-accept:hover {
+    background: #3a7bc8;
+}
+
+.btn-decline {
+    background: #666;
+    color: #eee;
+}
+
+.btn-decline:hover {
+    background: #777;
+}
+
+.cookie-banner.enhanced {
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.cookie-banner.enhanced::before {
+    background: rgba(0, 0, 0, 0.6);
+}

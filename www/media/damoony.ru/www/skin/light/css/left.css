@@ -1,0 +1,9 @@
+/* id dark: цвета левого меню. */
+.dt_menu a {
+    color: var(--text);
+}
+
+.dt_menu a:hover {
+    color: var(--accent);
+    background: var(--accent-weak);
+}

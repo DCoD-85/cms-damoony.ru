@@ -1,0 +1,24 @@
+/* id dark: цвета toast. */
+.toast-item {
+    background: #333;
+    color: #fff;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.toast-item.success {
+    background: #2ecc71;
+}
+
+.toast-item.error {
+    background: #e74c3c;
+}
+
+.toast-item.info {
+    background: #3498db;
+}
+
+.toast-item.warning {
+    background: #f1c40f;
+    color: #333;
+}

@@ -1,0 +1,47 @@
+/* id dark: цвета контента. */
+.dt_center {
+    color: var(--text);
+}
+
+.dt_page_lead {
+    color: var(--muted);
+}
+
+.dt_profile {
+    border-color: var(--border);
+    background: var(--panel);
+}
+
+.dt_profile_row {
+    border-top: 1px solid var(--border);
+}
+
+.dt_profile_row:first-child {
+    border-top: 0;
+}
+
+.dt_profile_label {
+    color: var(--muted);
+}
+
+.dt_profile_value {
+    color: var(--text);
+}
+
+.dt_center code {
+    background: var(--accent-weak);
+    border-radius: 4px;
+    padding: 1px 5px;
+}
+
+.dt_center pre {
+    background: var(--accent-weak);
+    border-radius: 8px;
+}
+
+.dt_center pre code {
+    background: none;
+    padding: 0;
+}
+
+

@@ -1,0 +1,16 @@
+/* id dark: цвета подвала. */
+.dt_footer {
+    border-top: 2px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.dt_footer_nav a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.dt_footer_nav a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
