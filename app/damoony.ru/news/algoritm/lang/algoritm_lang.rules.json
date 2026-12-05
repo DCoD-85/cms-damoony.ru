@@ -1,0 +1,11 @@
+{
+    "available": {
+        "": "^$",
+        "first": "^first$",
+        "second": "^second$",
+        "third": "^third$",
+        "policy": "^policy$"
+    },
+    "auth": false,
+    "search": false
+}

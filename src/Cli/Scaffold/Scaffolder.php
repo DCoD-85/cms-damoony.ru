@@ -74,9 +74,13 @@ final class Scaffolder
         $created[] = $this->write($langDir . '/algoritm_lang.php', $this->langPage($namespace, $alias));
         $created[] = $this->write(
             $langDir . '/algoritm_lang.rules.json',
-            json_encode(['available' => ['' => '^$', 'tests' => '^tests$'], 'auth' => false], JSON_PRETTY_PRINT) . "\n",
+            json_encode(['available' => ['' => '^$', 'tests' => '^tests$', 'policy' => '^policy$'], 'auth' => false], JSON_PRETTY_PRINT) . "\n",
         );
         $created[] = $this->write($langDir . '/algoritm_lang.editor.json', "[]\n");
+
+        foreach (new PolicyScaffolder($this->paths)->scaffold($folder, $alias, $namespace) as $path) {
+            $created[] = $path;
+        }
 
         if ($profile !== 'clean') {
             foreach ($this->aliasScheme($folder, $alias) as $path) {

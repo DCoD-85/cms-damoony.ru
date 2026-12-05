@@ -20,7 +20,7 @@ use Damoony\UI\Region\RegionContext;
 final class AliasAccessGuard
 {
     /** @var list<string> */
-    private const PUBLIC_PATHS = ['login', 'logout', 'paywall', 'request'];
+    private const PUBLIC_PATHS = ['login', 'logout', 'paywall', 'request', 'policy', 'accept', 'ajax'];
 
     public function check(RegionContext $context, string $pathRel): ?Response
     {
@@ -35,6 +35,9 @@ final class AliasAccessGuard
         }
 
         $path = trim($pathRel, '/');
+        if ($path === 'policy' || str_starts_with($path, 'policy/')) {
+            return null;
+        }
         $last = explode('/', $path);
         if (in_array(end($last), self::PUBLIC_PATHS, true)) {
             return null;

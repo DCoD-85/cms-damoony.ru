@@ -1,1 +1,9 @@
-{"available": {"": "^$", "paywall": "^paywall$"}, "auth": false, "search": false}
+{
+    "available": {
+        "": "^$",
+        "paywall": "^paywall$",
+        "policy": "^policy$"
+    },
+    "auth": false,
+    "search": false
+}

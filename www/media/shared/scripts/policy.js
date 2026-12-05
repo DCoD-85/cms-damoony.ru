@@ -62,12 +62,14 @@
                 .then(function (data) {
                     if (data.ok) {
                         hideBanner(banner);
-                    } else {
-                        alert('Ошибка сохранения. Пожалуйста, обновите страницу.');
+                    } else if (form) {
+                        form.submit();
                     }
                 })
                 .catch(function () {
-                    alert('Ошибка сети. Пожалуйста, обновите страницу.');
+                    if (form) {
+                        form.submit();
+                    }
                 });
             });
         }
