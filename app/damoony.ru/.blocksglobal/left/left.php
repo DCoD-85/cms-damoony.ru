@@ -49,6 +49,20 @@ final class blocksglobal_left implements RegionInterface
                 }
                 $menu->append(Builder::li()->append($link));
             }
+        } elseif ($alias === 'admin') {
+            $path = $context->request->path;
+            foreach ([
+                ['', 'Админка'],
+                ['projects', 'Проекты'],
+                ['settings', 'Настройки'],
+            ] as [$slug, $label]) {
+                $href = '/' . $lang . '/' . ($slug === '' ? '' : $slug . '/');
+                $link = Builder::a($href)->content($label);
+                if ($slug === '' ? rtrim($path, '/') === '/' . $lang : str_contains($path, '/' . $slug . '/')) {
+                    $link->attrs()->classAdd('active');
+                }
+                $menu->append(Builder::li()->append($link));
+            }
         } else {
             $menu->append(Builder::li()->append(
                 Builder::a('/' . $lang . '/')->content($context->lang('menu.home')),

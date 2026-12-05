@@ -46,6 +46,9 @@ final class algoritm_lang extends Page
         $wrap->append(Builder::p()->content('Домен: ' . $this->context->domain->real));
         $wrap->append(Builder::p()->content('Пользователь: ' . (string) ($user['login'] ?? '') . ' (' . $role . ')'));
         $wrap->append(Builder::p()->append(
+            Builder::a('/' . $lang . '/projects/')->content('Проекты и алиасы'),
+        ));
+        $wrap->append(Builder::p()->append(
             Builder::a('/' . $lang . '/settings/')->content('Настройки политики'),
         ));
 

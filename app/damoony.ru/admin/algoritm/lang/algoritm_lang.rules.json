@@ -3,7 +3,8 @@
         "": "^$",
         "tests": "^tests$",
         "policy": "^policy$",
-        "settings": "^settings$"
+        "settings": "^settings$",
+        "projects": "^projects$"
     },
     "auth": false
 }
