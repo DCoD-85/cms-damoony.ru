@@ -1,0 +1,33 @@
+/* Shared layout: только расположение, без цветов. */
+.dt {
+    display: grid;
+    grid-template-areas: "top top" "left center" "footer footer";
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px;
+    min-height: 100vh;
+    box-sizing: border-box;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.dt_inner {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.dt_policy,
+.dt_toast {
+    display: contents;
+}
+
+@media (max-width: 900px) {
+    .dt {
+        grid-template-areas: "top" "left" "center" "footer";
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 12px;
+    }
+}

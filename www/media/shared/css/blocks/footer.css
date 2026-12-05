@@ -1,0 +1,27 @@
+/* Shared block footer: расположение. */
+.dt_footer {
+    grid-area: footer;
+}
+
+.dt_footer .dt_footer_inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 24px;
+    flex-wrap: wrap;
+}
+
+.dt_footer .dt_footer_nav {
+    display: flex;
+    gap: 16px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+@media (max-width: 900px) {
+    .dt_footer .dt_footer_inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

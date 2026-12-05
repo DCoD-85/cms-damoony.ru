@@ -1,0 +1,28 @@
+/* Shared block left: расположение. */
+.dt_left {
+    grid-area: left;
+    align-self: start;
+    position: sticky;
+    top: 92px;
+}
+
+.dt_left .dt_menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dt_left .dt_menu a {
+    display: block;
+    padding: 6px 8px;
+    border-radius: 6px;
+}
+
+@media (max-width: 900px) {
+    .dt_left {
+        position: static;
+    }
+}

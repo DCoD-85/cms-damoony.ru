@@ -1,0 +1,78 @@
+/* Shared block top: расположение. */
+.dt_top {
+    grid-area: top;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.dt_top .dt_top_nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-bottom: 12px;
+}
+
+.dt_top .dt_logo {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.dt_top .dt_main_menu,
+.dt_top .dt_auth_menu {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 18px;
+}
+
+.dt_top .dt_auth_menu {
+    margin-left: auto;
+}
+
+.dt_top .dt_switchers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 12px;
+    font-size: 0.9rem;
+}
+
+.dt_top .dt_lang_switcher,
+.dt_top .dt_skin_switcher {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (max-width: 900px) {
+    .dt_top {
+        position: static;
+    }
+
+    .dt_top .dt_top_nav {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .dt_top .dt_auth_menu {
+        margin-left: 0;
+    }
+
+    .dt_top .dt_switchers {
+        margin-top: 8px;
+    }
+}
+
+@media (max-width: 600px) {
+    .dt_top .dt_main_menu,
+    .dt_top .dt_auth_menu {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}

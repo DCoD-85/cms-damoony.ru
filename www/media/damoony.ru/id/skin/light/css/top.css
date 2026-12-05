@@ -1,22 +1,16 @@
-/* top.css — шапка id */
+/* id dark: цвета шапки. */
 .dt_top {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    backdrop-filter: blur(6px);
+    border-color: var(--border);
 }
 
-.dt_top .dt_top_nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 24px;
+.dt_lang_switcher a,
+.dt_skin_switcher a {
+    color: var(--muted);
 }
 
-.dt_top .dt_auth_menu {
-    margin-left: auto;
-}
-
-.dt_top .dt_switchers {
-    margin-top: 12px;
+.dt_lang_switcher a:hover,
+.dt_skin_switcher a:hover,
+.dt_lang_switcher a.active,
+.dt_skin_switcher a.active {
+    color: var(--accent);
 }
