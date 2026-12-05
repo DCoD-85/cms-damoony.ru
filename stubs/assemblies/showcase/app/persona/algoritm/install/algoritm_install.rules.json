@@ -1,1 +1,0 @@
-{"available": {"token": "^([a-f0-9]{64})$"}, "auth": false, "csrf": false}
