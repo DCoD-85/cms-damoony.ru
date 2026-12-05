@@ -18,7 +18,6 @@
 .dt_left .dt_menu a {
     display: block;
     padding: 6px 8px;
-    border-radius: 6px;
 }
 
 @media (max-width: 900px) {

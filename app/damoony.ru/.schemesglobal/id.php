@@ -15,6 +15,8 @@ $shared = [
     '/media/shared/css/blocks/left.css',
     '/media/shared/css/blocks/center.css',
     '/media/shared/css/blocks/footer.css',
+    '/media/shared/css/blocks/policy.css',
+    '/media/shared/css/blocks/toast.css',
 ];
 
 $skin = [
