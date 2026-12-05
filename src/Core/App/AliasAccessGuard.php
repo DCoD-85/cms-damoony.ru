@@ -93,8 +93,8 @@ final class AliasAccessGuard
             $host = substr($host, strlen($alias) + 1);
         }
         $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $target = $scheme . '://' . $context->domain->domain . $context->request->path;
 
-        return $scheme . '://www.' . $host . '/' . $lang . '/login/?return='
-            . rawurlencode($context->request->path);
+        return $scheme . '://www.' . $host . '/' . $lang . '/login/?return=' . rawurlencode($target);
     }
 }
