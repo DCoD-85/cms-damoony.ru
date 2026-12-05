@@ -1,0 +1,15 @@
+{
+    "available": {
+        "": "^$",
+        "login": "^login$",
+        "registration": "^registration$",
+        "logout": "^logout$",
+        "profile": "^profile$",
+        "security": "^security$",
+        "aliases": "^aliases$",
+        "policy": "^policy$",
+        "skin": "^skin$",
+        "tests": "^tests$"
+    },
+    "auth": false
+}
