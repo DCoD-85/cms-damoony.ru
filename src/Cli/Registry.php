@@ -31,6 +31,7 @@ use Damoony\Cli\Commands\DbMethodsCommand;
 use Damoony\Cli\Commands\DbMigrateCommand;
 use Damoony\Cli\Commands\DbMutateCommand;
 use Damoony\Cli\Commands\DbSchemaCommand;
+use Damoony\Cli\Commands\DomainAdminGrantCommand;
 use Damoony\Cli\Commands\DomainBindCommand;
 use Damoony\Cli\Commands\DomainListCommand;
 use Damoony\Cli\Commands\DomainNewCommand;
@@ -203,6 +204,7 @@ final class Registry
         $registry->add($alertCommand);
         $registry->add(new MetricsSnapshotCommand($paths));
         $registry->add(new UserNewCommand($db));
+        $registry->add(new DomainAdminGrantCommand($db));
         $registry->add(new ApiReflectCommand($paths));
         $registry->add(new MigratePageRulesCommand($paths, $site));
         $registry->add(new NewCommand($paths, $site, $writer));
