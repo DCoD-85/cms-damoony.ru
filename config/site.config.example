@@ -3,6 +3,10 @@
         "damoony.ru": {
             "folder": "damoony.ru",
             "namespace": "damoony_ru",
+            "policy": {
+                "mode": "modal",
+                "cookie_scope": "host"
+            },
             "mirrors": {
                 "damoony.ru": {
                     "available": true

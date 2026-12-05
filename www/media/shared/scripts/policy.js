@@ -32,6 +32,11 @@
             return;
         }
 
+        var mode = banner.getAttribute('data-policy-mode') || 'modal';
+        if (mode !== 'modal') {
+            return;
+        }
+
         // 1. Добавляем .enhanced (модалка по центру)
         banner.classList.add('enhanced');
 

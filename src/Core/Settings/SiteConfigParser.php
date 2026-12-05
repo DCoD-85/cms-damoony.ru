@@ -62,6 +62,8 @@ final class SiteConfigParser
                 aliasesStorage: $descriptor['aliases_storage'],
                 mirrors: $descriptor['mirrors'],
                 aliases: $aliases,
+                policyMode: $descriptor['policy']['mode'],
+                policyCookieScope: $descriptor['policy']['cookie_scope'],
             );
         }
 

@@ -29,7 +29,8 @@ final class ProjectSpecParser
      *     default_alias: string,
      *     langs: list<string>,
      *     aliases_storage: array<string, array{db: string, prefix: string}>,
-     *     mirrors: array<string, bool>
+     *     mirrors: array<string, bool>,
+     *     policy: array{mode: string, cookie_scope: string}
      * }
      */
     public static function parseProject(string $key, array $spec): array
@@ -82,7 +83,33 @@ final class ProjectSpecParser
             'langs' => self::optionalLangs($spec, $key),
             'aliases_storage' => self::parseAliasesStorage($key, $spec),
             'mirrors' => $mirrors,
+            'policy' => self::parsePolicy($spec, $key),
         ];
+    }
+
+    /**
+     * @param array<mixed> $spec
+     *
+     * @return array{mode: string, cookie_scope: string}
+     */
+    private static function parsePolicy(array $spec, string $key): array
+    {
+        $raw = $spec['policy'] ?? [];
+        if (!is_array($raw)) {
+            throw new RuntimeException("site.config: domains_app.{$key}.policy должен быть объектом");
+        }
+
+        $mode = $raw['mode'] ?? 'modal';
+        if (!is_string($mode) || !in_array($mode, ['banner', 'modal', 'link', 'off'], true)) {
+            throw new RuntimeException("site.config: domains_app.{$key}.policy.mode должен быть banner|modal|link|off");
+        }
+
+        $scope = $raw['cookie_scope'] ?? 'host';
+        if (!is_string($scope) || !in_array($scope, ['host', 'domain'], true)) {
+            throw new RuntimeException("site.config: domains_app.{$key}.policy.cookie_scope должен быть host|domain");
+        }
+
+        return ['mode' => $mode, 'cookie_scope' => $scope];
     }
 
     /**

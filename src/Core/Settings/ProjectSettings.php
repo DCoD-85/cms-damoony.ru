@@ -29,6 +29,8 @@ final class ProjectSettings
         private readonly array $aliasesStorage,
         private readonly array $mirrors,
         private readonly array $aliases,
+        public readonly string $policyMode = 'modal',
+        public readonly string $policyCookieScope = 'host',
     ) {
     }
 

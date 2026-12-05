@@ -24,15 +24,7 @@ final class algoritm_lang_policy_ajax extends Page
 
         // CSRF проверен PageHandler:81 — для AJAX невалидный CSRF → MinStruct 403.
 
-        if (!headers_sent()) {
-            setcookie('damoony_policy', 'accepted', [
-                'expires' => time() + 86400 * 365,
-                'path' => '/',
-                'secure' => ($_SERVER['HTTPS'] ?? '') === 'on',
-                'httponly' => false,
-                'samesite' => 'Lax',
-            ]);
-        }
+        \Damoony\Core\App\PolicyCookie::set($this->context);
 
         return Response::json(['ok' => true, 'cookie_set' => true]);
     }

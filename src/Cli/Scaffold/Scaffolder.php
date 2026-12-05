@@ -78,7 +78,7 @@ final class Scaffolder
         );
         $created[] = $this->write($langDir . '/algoritm_lang.editor.json', "[]\n");
 
-        foreach (new PolicyScaffolder($this->paths)->scaffold($folder, $alias, $namespace) as $path) {
+        foreach (new PolicyScaffolder($this->paths)->scaffold($folder, $alias, $namespace . '\\' . $alias) as $path) {
             $created[] = $path;
         }
 

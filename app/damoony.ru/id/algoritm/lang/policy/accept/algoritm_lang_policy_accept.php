@@ -24,15 +24,7 @@ final class algoritm_lang_policy_accept extends Page
 
         // CSRF уже проверен глобально в PageHandler для всех POST.
 
-        if (!headers_sent()) {
-            setcookie('damoony_policy', 'accepted', [
-                'expires' => time() + 86400 * 365,
-                'path' => '/',
-                'secure' => ($_SERVER['HTTPS'] ?? '') === 'on',
-                'httponly' => false,  // JS читает через document.cookie
-                'samesite' => 'Lax',
-            ]);
-        }
+        \Damoony\Core\App\PolicyCookie::set($this->context);
 
         // Open-redirect guard: из Referer берём только path (CWE-601).
         $lang = $this->context->domain->language;
