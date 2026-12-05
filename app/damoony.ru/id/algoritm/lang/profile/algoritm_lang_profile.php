@@ -22,6 +22,15 @@ final class algoritm_lang_profile extends Page
         $wrap = Builder::div('profile-box');
         $wrap->append(Builder::h(1)->content($this->context->lang('profile.title')));
         $wrap->append(Builder::p()->content($this->context->lang('profile.logged_as', ['login' => $login])));
+        $wrap->append(Builder::p()->content(
+            $this->context->lang('profile.email') . ': ' . (string) ($user['email'] ?? ''),
+        ));
+        $wrap->append(Builder::p()->content(
+            $this->context->lang('profile.status') . ': ' . (string) ($user['status'] ?? ''),
+        ));
+        $wrap->append(Builder::p()->content(
+            $this->context->lang('profile.created') . ': ' . (string) ($user['created_at'] ?? ''),
+        ));
 
         return $wrap;
     }

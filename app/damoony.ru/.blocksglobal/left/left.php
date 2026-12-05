@@ -42,7 +42,7 @@ final class blocksglobal_left implements RegionInterface
                 Builder::a('/' . $lang . '/security/')->content($context->lang('menu.security')),
             ));
             $menu->append(Builder::li()->append(
-                Builder::a('/' . $lang . '/aliases/')->content($context->lang('menu.aliases')),
+                Builder::a('/' . $lang . '/projects/')->content($context->lang('menu.projects')),
             ));
         } else {
             $menu->append(Builder::li()->append(
