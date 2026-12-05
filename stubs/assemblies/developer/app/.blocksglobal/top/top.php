@@ -59,8 +59,8 @@ final class blocksglobal_top implements RegionInterface
         $switchers = Builder::div('dt_switchers');
 
         // Языки
-        $langSwitcher = Builder::div('lang-switcher');
-        $langSwitcher->append(Builder::span('label')->content('Lang: '));
+        $langSwitcher = Builder::div('dt_lang_switcher');
+        $langSwitcher->append(Builder::span('dt_label')->content('Lang: '));
         foreach ($langs as $l) {
             $url = '/' . $l . ($pathWithoutLang === '/' ? '/' : $pathWithoutLang);
             $a = Builder::a($url)->content(strtoupper($l));
@@ -79,8 +79,8 @@ final class blocksglobal_top implements RegionInterface
         
         $currentSkin = $context->domain->skin;
         if (count($allowedSkins) > 1) {
-            $skinSwitcher = Builder::div('skin-switcher');
-            $skinSwitcher->append(Builder::span('label')->content('Skin: '));
+            $skinSwitcher = Builder::div('dt_skin_switcher');
+            $skinSwitcher->append(Builder::span('dt_label')->content('Skin: '));
             foreach ($allowedSkins as $s) {
                 $url = '/' . $currentLang . '/skin/' . $s . '/';
                 $a = Builder::a($url)->content(ucfirst($s));

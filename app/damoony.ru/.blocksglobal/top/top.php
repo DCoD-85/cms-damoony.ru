@@ -104,8 +104,8 @@ final class blocksglobal_top implements RegionInterface
 
         $switchers = Builder::div('dt_switchers');
 
-        $langSwitcher = Builder::div('dt_lang_switcher lang-switcher');
-        $langSwitcher->append(Builder::span('dt_label label')->content('Lang: '));
+        $langSwitcher = Builder::div('dt_lang_switcher');
+        $langSwitcher->append(Builder::span('dt_label')->content('Lang: '));
         foreach ($langs as $code) {
             $url = '/' . $code . ($pathWithoutLang === '/' ? '/' : $pathWithoutLang);
             $link = Builder::a($url)->content(strtoupper($code));
@@ -127,8 +127,8 @@ final class blocksglobal_top implements RegionInterface
             $preferred = ['light' => 0, 'dark' => 1];
             usort($skins, static fn (string $a, string $b): int => ($preferred[$a] ?? 99) <=> ($preferred[$b] ?? 99));
             if (count($skins) > 1) {
-                $skinSwitcher = Builder::div('dt_skin_switcher skin-switcher');
-                $skinSwitcher->append(Builder::span('dt_label label')->content('Skin: '));
+                $skinSwitcher = Builder::div('dt_skin_switcher');
+                $skinSwitcher->append(Builder::span('dt_label')->content('Skin: '));
                 foreach ($skins as $skin) {
                     $link = Builder::a('/' . $currentLang . '/skin/' . $skin . '/')->content(ucfirst($skin));
                     if ($skin === $context->domain->skin) {
