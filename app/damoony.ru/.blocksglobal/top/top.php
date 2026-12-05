@@ -77,6 +77,16 @@ final class blocksglobal_top implements RegionInterface
         }
         $nav->append($mainMenu);
 
+        if ($alias !== 'media') {
+            $music = Builder::el('button', [
+                'type' => 'button',
+                'class' => 'ui-btn dt_music',
+                'data-media-player' => $scheme . '://media.' . $host . '/' . $currentLang . '/',
+            ]);
+            $music->content('Музыка');
+            $nav->append($music);
+        }
+
         $authMenu = Builder::ul('dt_auth_menu');
         $auth = $context->service('auth');
         if ($auth instanceof AuthInterface && $auth->isAuthenticated()) {

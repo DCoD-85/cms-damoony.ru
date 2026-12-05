@@ -49,6 +49,7 @@ env.php
 /config/admin.config
 /config/site.config
 /config/site.config.old
+/config/media.config
 /config/engine.config
 /config/agent.config
 /config/ainet.config

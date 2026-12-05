@@ -12,6 +12,22 @@
     max-width: 760px;
 }
 
+.dt_player_audio {
+    display: block;
+    width: 100%;
+    margin: 20px 0;
+}
+
+.dt_player_tracks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dt_player_note {
+    opacity: 0.8;
+}
+
 .dt_page_lead {
     margin: 0 0 18px;
 }

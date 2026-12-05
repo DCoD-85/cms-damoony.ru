@@ -41,6 +41,7 @@ return [
         'js' => [
             '/media/shared/scripts/cliajax.js',
             '/media/shared/scripts/policy.js',
+            '/media/shared/scripts/media-player.js',
         ],
     ],
 ];

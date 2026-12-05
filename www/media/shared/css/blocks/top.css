@@ -48,6 +48,10 @@
     margin-left: auto;
 }
 
+.dt_top .dt_music {
+    margin-left: 8px;
+}
+
 .dt_top .dt_switchers {
     display: flex;
     flex-wrap: wrap;

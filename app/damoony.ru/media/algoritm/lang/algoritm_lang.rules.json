@@ -1,0 +1,8 @@
+{
+    "available": {
+        "": "^$",
+        "tests": "^tests$",
+        "policy": "^policy$"
+    },
+    "auth": false
+}
