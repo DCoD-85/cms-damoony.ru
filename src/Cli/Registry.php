@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Damoony\Cli;
 
-use Damoony\Cli\Commands\AccountApproveCommand;
-use Damoony\Cli\Commands\AccountRequestCommand;
-use Damoony\Cli\Commands\AccountSetPasswordCommand;
 use Damoony\Cli\Commands\Admin2faDisableCommand;
 use Damoony\Cli\Commands\AdminCreateCommand;
 use Damoony\Cli\Commands\AdminPasswordCommand;
@@ -22,7 +19,6 @@ use Damoony\Cli\Commands\BlockListCommand;
 use Damoony\Cli\Commands\BlockNewCommand;
 use Damoony\Cli\Commands\BlockRemoveCommand;
 use Damoony\Cli\Commands\BlockWriteCommand;
-use Damoony\Cli\Commands\BuildPruneCommand;
 use Damoony\Cli\Commands\ContentGcCommand;
 use Damoony\Cli\Commands\ContentListCommand;
 use Damoony\Cli\Commands\ContentRemoveCommand;
@@ -47,9 +43,6 @@ use Damoony\Cli\Commands\FillerToggleCommand;
 use Damoony\Cli\Commands\FillerWriteCommand;
 use Damoony\Cli\Commands\HealthCheckCommand;
 use Damoony\Cli\Commands\InitCommand;
-use Damoony\Cli\Commands\InstallApproveCommand;
-use Damoony\Cli\Commands\InstallClaimCommand;
-use Damoony\Cli\Commands\InstallCreateCommand;
 use Damoony\Cli\Commands\LangAddCommand;
 use Damoony\Cli\Commands\LangCheckCommand;
 use Damoony\Cli\Commands\LangDeriveCommand;
@@ -57,7 +50,6 @@ use Damoony\Cli\Commands\LangListCommand;
 use Damoony\Cli\Commands\LangRemoveCommand;
 use Damoony\Cli\Commands\LangRepairCommand;
 use Damoony\Cli\Commands\LangSyncCommand;
-use Damoony\Cli\Commands\MemberApproveCommand;
 use Damoony\Cli\Commands\MetricsSnapshotCommand;
 use Damoony\Cli\Commands\MigratePageRulesCommand;
 use Damoony\Cli\Commands\MigrateSiteConfigCommand;
@@ -107,7 +99,6 @@ use Damoony\Core\Settings\SiteConfigWriter;
 use Damoony\Data\Admin\AdminAuthRepository;
 use Damoony\Data\Admin\AdminAuthService;
 use Damoony\Data\Db\Connection;
-use Damoony\Data\Persona\PersonaRepository;
 use Damoony\Diagnostics\StructureChecker;
 use Damoony\UI\Region\FillerState;
 
@@ -228,15 +219,6 @@ final class Registry
             $registry->add(new AdminCreateCommand($adminAuthService));
             $registry->add(new AdminPasswordCommand($adminAuthService));
             $registry->add(new Admin2faDisableCommand($adminAuthService));
-            $persona = new PersonaRepository($db);
-            $registry->add(new AccountRequestCommand($persona, $alertCommand));
-            $registry->add(new AccountApproveCommand($persona));
-            $registry->add(new AccountSetPasswordCommand($persona));
-            $registry->add(new MemberApproveCommand($persona));
-            $registry->add(new InstallCreateCommand($paths, $persona));
-            $registry->add(new InstallApproveCommand($persona));
-            $registry->add(new InstallClaimCommand($persona));
-            $registry->add(new BuildPruneCommand($paths, $persona));
         }
 
         $cronTasks = [
@@ -246,10 +228,6 @@ final class Registry
             'structure' => new StructureCheckCommand($structureChecker, $site),
             'health' => $healthCommand,
         ];
-
-        if (isset($persona)) {
-            $cronTasks['build_prune'] = new BuildPruneCommand($paths, $persona);
-        }
 
         $registry->add(new CronRunCommand($paths, $site, $maintenance, $alertCommand, $cronTasks));
         $registry->add(new ReportDailyCommand($paths, $observability, $healthCommand, $alertCommand));
