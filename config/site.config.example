@@ -23,21 +23,7 @@
                         "en"
                     ]
                 },
-                "login": {
-                    "available": true,
-                    "langs": [
-                        "ru",
-                        "en"
-                    ]
-                },
-                "profile": {
-                    "available": true,
-                    "langs": [
-                        "ru",
-                        "en"
-                    ]
-                },
-                "registration": {
+                "id": {
                     "available": true,
                     "langs": [
                         "ru",
@@ -50,8 +36,32 @@
                         "ru",
                         "en"
                     ]
+                },
+                "news": {
+                    "available": true,
+                    "langs": [
+                        "ru",
+                        "en"
+                    ]
+                },
+                "developer": {
+                    "available": true,
+                    "access": "trial",
+                    "trial_days": 14,
+                    "langs": [
+                        "ru",
+                        "en"
+                    ]
+                },
+                "api": {
+                    "available": true,
+                    "langs": [
+                        "en"
+                    ]
                 }
-            }
+            },
+            "scheme": "www",
+            "default_alias": "www"
         }
     }
 }

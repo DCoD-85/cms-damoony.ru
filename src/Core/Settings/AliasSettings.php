@@ -17,7 +17,14 @@ final class AliasSettings
         public readonly bool $available,
         public readonly array $langs,
         public readonly ?string $stub = null,
+        public readonly string $access = 'public',
+        public readonly int $trialDays = 14,
     ) {
+    }
+
+    public function isTrial(): bool
+    {
+        return $this->access === 'trial';
     }
 
     public function defaultLang(string $fallback = 'ru'): string

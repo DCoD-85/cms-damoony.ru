@@ -193,6 +193,19 @@ final class ProjectSpecParser
 
             $available = $options['available'] ?? true;
             $langsRaw = $options['langs'] ?? [];
+            $access = $options['access'] ?? 'public';
+            $trialDays = $options['trial_days'] ?? 14;
+
+            if (!is_string($access) || !in_array($access, ['public', 'trial'], true)) {
+                throw new RuntimeException(
+                    "site.config: domains_app.{$projectKey}.aliases.{$name}.access должен быть public или trial",
+                );
+            }
+            if (!is_int($trialDays) || $trialDays < 1 || $trialDays > 365) {
+                throw new RuntimeException(
+                    "site.config: domains_app.{$projectKey}.aliases.{$name}.trial_days должен быть 1..365",
+                );
+            }
 
             if (!is_array($langsRaw)) {
                 throw new RuntimeException("site.config: domains_app.{$projectKey}.aliases.{$name}.langs должен быть массивом");
@@ -212,6 +225,8 @@ final class ProjectSpecParser
                 available: is_bool($available) ? $available : (bool) $available,
                 langs: $langs,
                 stub: self::optionalAliasStub($projectKey, $name, $options),
+                access: $access,
+                trialDays: $trialDays,
             );
         }
 

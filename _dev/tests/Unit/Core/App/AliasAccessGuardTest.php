@@ -7,6 +7,7 @@ namespace Damoony\Tests\Unit\Core\App;
 use Damoony\Core\App\AliasAccessGuard;
 use Damoony\Core\Domain\DomainContext;
 use Damoony\Core\Http\Request;
+use Damoony\Core\Settings\SiteConfig;
 use Damoony\Core\Time\Clock;
 use Damoony\Data\Auth\AuthInterface;
 use Damoony\Data\Db\Connection;
@@ -101,11 +102,27 @@ final class AliasAccessGuardTest extends TestCase
             }
         };
 
+        $site = SiteConfig::fromJson((string) json_encode([
+            'domains_app' => [
+                'damoony.ru' => [
+                    'folder' => 'damoony.ru',
+                    'namespace' => 'damoony_ru',
+                    'mirrors' => ['damoonyserver.ru' => ['available' => true]],
+                    'langs' => ['ru'],
+                    'aliases' => [
+                        'developer' => ['available' => true, 'langs' => ['ru'], 'access' => 'trial', 'trial_days' => 14],
+                    ],
+                    'scheme' => 'www',
+                    'default_alias' => 'www',
+                ],
+            ],
+        ]));
+
         return new RegionContext(
             new Request('GET', '/developer/ru/'),
             new DomainContext('developer.damoonyserver.ru', 'damoony.ru', 'developer', 'default', 'ru', true, null, 'damoony_ru', 'www'),
             null,
-            ['auth' => $auth, 'db' => $this->db, 'clock' => $this->clock],
+            ['auth' => $auth, 'db' => $this->db, 'clock' => $this->clock, 'site_config' => $site],
         );
     }
 }

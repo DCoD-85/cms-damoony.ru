@@ -20,15 +20,17 @@ use Damoony\UI\Region\RegionContext;
 final class AliasAccessGuard
 {
     /** @var list<string> */
-    private const TRIAL_ALIASES = ['developer'];
-
-    /** @var list<string> */
     private const PUBLIC_PATHS = ['login', 'logout', 'paywall', 'request'];
 
     public function check(RegionContext $context, string $pathRel): ?Response
     {
         $alias = $context->domain->allias;
-        if (!in_array($alias, self::TRIAL_ALIASES, true)) {
+        $site = $context->service('site_config');
+        $project = $site instanceof \Damoony\Core\Settings\SiteConfig
+            ? $site->project($context->domain->real)
+            : null;
+        $settings = $project?->alias($alias);
+        if ($alias === 'api' || $settings === null || !$settings->isTrial()) {
             return null;
         }
 
@@ -63,6 +65,7 @@ final class AliasAccessGuard
         $access = new AccountAliasService(
             new AccountAliasProvider($db, $alias . '_', $context->domain->real, $alias),
             $clock instanceof Clock ? $clock : new SystemClock(),
+            $settings->trialDays,
         )->access($userId);
 
         if ($access->state === 'blocked') {
